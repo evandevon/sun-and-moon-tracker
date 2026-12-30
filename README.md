@@ -8,6 +8,12 @@ Everything is in `index.html`. There is nothing to install or build.
 
 The camera, compass and location need an `https://` address. In this repo, go to **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. Open the link it gives you in Safari or Chrome on your phone.
 
+## Choose a place
+
+The app asks you to turn on location when it opens. You can also search for a place or enter coordinates, and change it later with **Change place**. Your choice is saved only on your phone.
+
+Place search uses [Nominatim](https://nominatim.org) with © OpenStreetMap contributors data. Its free server is for light use, so a class set of phones is better off using their own location.
+
 ## Line it up
 
 - **Align:** drag until the marker sits on the real sun or moon, to correct compass error.

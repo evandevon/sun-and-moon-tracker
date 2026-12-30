@@ -24,38 +24,57 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 .bar input[type=date]{min-height:44px;border:0;border-radius:10px;background:#ffffff24;padding:0 10px;flex:1 1 112px;min-width:0}
 #more{padding-top:12px;display:grid;gap:10px;max-height:42vh;overflow:auto}
 #more label{display:grid;gap:2px;font-size:15px}
-#more input[type=number]{width:100%;min-height:44px;border:0;border-radius:10px;background:#ffffff24;padding:0 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #more p{margin:0;font-size:14px;color:#d5deeb}
-#start{position:fixed;inset:0;overflow:auto;display:grid;align-content:center;justify-items:center;padding:24px;background:linear-gradient(#17375e,#3f7fb5 62%,#f0b978 88%,#2d3a33 88%)}
-#start div{max-width:420px;display:grid;gap:14px}
-h1{margin:0;font-size:36px;line-height:1.08}#start p{margin:0}
-#go{background:var(--sun);color:#221a00;font-weight:700;min-height:54px}
+#shownAt{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:4px;font-size:15px}#shownAt span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#shownAt button{flex:none}
+.screen{position:fixed;inset:0;overflow:auto;display:grid;align-content:safe center;justify-items:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);background:linear-gradient(#17375e,#3f7fb5 62%,#f0b978 88%,#2d3a33 88%)}
+#where{background:#17375e}
+.screen>div{width:100%;max-width:420px;display:grid;gap:14px}
+#find{display:flex;gap:8px}#find input{flex:1;min-width:0}
+.screen input{width:100%;min-height:48px;border:0;border-radius:10px;background:#fff;color:#0c1626;padding:0 12px;color-scheme:light}
+#hits{display:grid;gap:6px}#hits button{text-align:left;padding:8px 14px;background:#0c1626b0}#hits small{display:block;font-size:14px;color:#d5deeb}
+.screen label{display:grid;gap:4px}.screen summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
+.screen a{color:inherit}.note{font-size:14px;color:#d5deeb}#locmsg:empty{display:none}#locmsg{background:#0c1626b0;border-radius:10px;padding:10px 14px}
+#change{justify-self:start}
+h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
+#go,#gps{background:var(--sun);color:#221a00;font-weight:700;min-height:54px}
 #look{background:#0c1626b0}
 </style></head><body>
 <video id="cam" playsinline muted autoplay hidden></video>
 <canvas id="sky"></canvas>
 <div id="msg" role="status" hidden><span></span></div>
 <section id="panel" hidden>
+ <div id="shownAt"><span id="placeP"></span><button id="changeP">Change place</button></div>
  <div class="rows"><div id="sunT"></div><div id="moonT"></div></div>
  <div id="shown"></div>
  <input id="time" type="range" min="0" max="1439" aria-label="Time of day">
  <div class="bar"><input id="date" type="date" aria-label="Date"><button id="now">Now</button><button id="align" aria-pressed="false">Align</button><button id="opt" aria-expanded="false">Settings</button></div>
  <div id="more" hidden>
   <p id="info"></p>
-  <div class="two"><label>Latitude<input id="lat" type="number" step="any" min="-90" max="90"></label><label>Longitude<input id="lon" type="number" step="any" min="-180" max="180"></label></div>
-  <button id="gps">Use my location</button>
   <label><span>Camera zoom match: <span id="fovv"></span>°</span><input id="fov" type="range" min="40" max="100"></label>
   <p>If the overlay slides faster or slower than the scene as you turn, adjust this. It is remembered on this phone.</p>
  </div>
 </section>
-<main id="start"><div>
+<main id="start" class="screen" hidden><div>
  <h1>Sun and Moon Finder</h1>
  <p>Hold up your phone to see the paths of the sun and moon, with rising and setting times.</p>
+ <p>Place: <b id="placeS"></b></p>
+ <button id="change">Change place</button>
  <button id="go">Start camera view</button>
  <button id="look">Look around without the camera</button>
  <p>Never look straight at the sun. Watch the screen, and don't leave the camera pointed at it for long.</p>
 </div></main>
+<section id="where" class="screen" hidden aria-labelledby="whereH"><div>
+ <h1 id="whereH">Where are you?</h1>
+ <p>The sun and moon paths depend on where you stand. Turn on location for an exact match, and tap Allow when your phone asks.</p>
+ <button id="gps">Turn on my location</button>
+ <p id="locmsg" role="status"></p>
+ <button id="keep" hidden></button>
+ <form id="find" role="search"><input id="q" type="search" placeholder="Or search for a place" aria-label="Search for a place" autocomplete="off" enterkeyhint="search"><button>Search</button></form>
+ <div id="hits"></div>
+ <details><summary>Enter coordinates</summary><form id="coords"><div class="two"><label>Latitude<input id="lat" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input id="lon" type="number" step="any" min="-180" max="180" required></label></div><button style="margin-top:8px">Use these coordinates</button></form></details>
+ <p class="note">Your location stays on this phone. Search words are sent to OpenStreetMap. Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+</div></section>
 <script>/*
  MIT
 
@@ -326,8 +345,7 @@ const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','
 const dir=a=>DIRS[Math.round(a/22.5)%16];
 
 /* ---------- state ---------- */
-let loc=store.get('loc'),locNote=loc?'Last saved location':'Bonny Hills, until your location is found';
-loc=loc||{lat:-31.59,lon:152.84,alt:0};
+let loc=null;                                    // {lat, lon, alt, name, gps, acc}; there is no built-in default
 let decl=0,obs,t=new Date(),live=true,trim=0,aligning=false;
 let R=null,target=null,magnetic=false,offset=null,flatSeen=false,isIOS=false; // R: device->world (east,north,up)
 let view={az:0,alt:15},fov=store.get('fov')||65,camOn=false;
@@ -370,14 +388,41 @@ function text(){
  $('time').setAttribute('aria-valuetext',clock(t));
  $('date').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
  $('now').setAttribute('aria-pressed',live);
- $('info').textContent=`${locNote} (${loc.lat.toFixed(3)}, ${loc.lon.toFixed(3)}). Times are in this phone's time zone. Compass correction to true north: ${Math.abs(decl).toFixed(1)}° ${decl<0?'west':'east'}. Hills and buildings will hide the sun and moon later than the listed rise and earlier than the listed set.`}
-function setLoc(la,lo,al,note,save){loc={lat:la,lon:lo,alt:al||0};locNote=note;obs=new A.Observer(la,lo,loc.alt);
- try{decl=magDecl(la,lo)}catch{decl=0}
- if(save)store.set('loc',loc);$('lat').value=+la.toFixed(5);$('lon').value=+lo.toFixed(5);refresh()}
-function gps(){
- if(!navigator.geolocation)return say('Location is not available here. Enter it in Settings.',5);
- navigator.geolocation.getCurrentPosition(p=>setLoc(p.coords.latitude,p.coords.longitude,p.coords.altitude,'Your location',true),
-  ()=>say('Could not get your location. Using '+(locNote[0]==='L'?'the last saved one.':locNote.startsWith('Bonny')?'Bonny Hills.':'the one in Settings.'),6),{enableHighAccuracy:false,timeout:15000,maximumAge:6e5})}
+ $('info').textContent=`${loc.name}: ${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)}${loc.acc?`, accurate to about ${loc.acc<1000?Math.round(loc.acc)+' m':Math.round(loc.acc/1000)+' km'}`:''}. Times are in this phone's time zone. Compass correction to true north: ${Math.abs(decl).toFixed(1)}° ${decl<0?'west':'east'}. Hills and buildings will hide the sun and moon later than the listed rise and earlier than the listed set.`}
+function setLoc(l){loc=l;obs=new A.Observer(l.lat,l.lon,l.alt||0);
+ try{decl=magDecl(l.lat,l.lon)}catch{decl=0}
+ store.set('place',l);
+ const far=Math.abs(((l.lon/15+t.getTimezoneOffset()/60+36)%24)-12)>2.5;       // the phone's clock doesn't suit this place
+ $('placeS').textContent=l.name;$('placeP').textContent=l.name+(far?" (times on your phone's clock)":'');
+ refresh()}
+
+/* ---------- choosing a place ---------- */
+let ask=0;                                       // only the latest choice counts
+const note=s=>$('locmsg').textContent=s;
+function where(){note('');$('hits').replaceChildren();$('q').value='';$('start').hidden=true;$('where').hidden=false;
+ const k=loc||store.get('place');$('keep').hidden=!k;if(k){$('keep').textContent='Keep using '+(k.gps?'your last location':k.name);$('keep').onclick=()=>choose(k)}}
+function choose(l){ask++;setLoc(l);$('where').hidden=true;if(!running)$('start').hidden=false}
+const phone=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'ios':/Android/.test(navigator.userAgent)?'android':'';
+const HOW={ios:'On iPhone, open Settings > Privacy & Security > Location Services. Turn it on, tap your browser in the list (Safari Websites for Safari), choose While Using the App and turn on Precise Location. Then reload this page.',
+ android:'On Android, swipe down and turn on Location. Then tap the icon beside the web address, open Permissions, allow Location and reload this page.','':'Allow location for this page in your browser settings, then reload.'};
+function gps(quiet){
+ const id=++ask;if(!quiet)note('Finding you. Tap Allow if your phone asks.');
+ const fail=e=>{if(id!==ask||quiet)return;note((e.code===1?'Location is turned off for this page. '+HOW[phone]:e.code===3?'That took too long. Try again outside or near a window.':'Your phone could not find its location. Check that location is on. '+HOW[phone])+' You can also search for a place.')};
+ if(!navigator.geolocation||!isSecureContext)return fail({code:2});
+ navigator.geolocation.getCurrentPosition(p=>{if(id!==ask)return;const c=p.coords,l={lat:c.latitude,lon:c.longitude,alt:c.altitude||0,acc:c.accuracy,name:'Your location',gps:true};
+  if(quiet)setLoc(l);else choose(l);
+  if(c.accuracy>2000){const w='Your phone gave only a rough location. Turn on precise location for an exact match.';running?say(w,7):$('placeS').textContent='Your location (rough). Turn on precise location for an exact match.'}},
+  fail,{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+$('gps').onclick=()=>gps();$('change').onclick=$('changeP').onclick=where;
+$('coords').onsubmit=e=>{e.preventDefault();const la=+$('lat').value,lo=+$('lon').value;choose({lat:la,lon:lo,name:`${la.toFixed(3)}, ${lo.toFixed(3)}`})};
+// OpenStreetMap's search allows light use only: search on submit, never on each key press.
+$('find').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;const id=++ask;$('q').blur();$('hits').replaceChildren();note('Searching…');
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q='+encodeURIComponent(q),{signal:AbortSignal.timeout?.(12000)});
+  if(!r.ok)throw 0;const list=await r.json();if(id!==ask)return;
+  note(list.length?'':'No places found. Check the spelling, or add a state or country.');
+  $('hits').replaceChildren(...list.map(p=>{const parts=p.display_name.split(', '),name=p.name||parts.slice(0,2).join(' '),b=document.createElement('button'),sm=document.createElement('small');
+   sm.textContent=parts.slice(p.name?1:2).join(', ');b.append(name,sm);b.onclick=()=>choose({lat:+p.lat,lon:+p.lon,name});return b}))}
+ catch{if(id===ask)note('The search did not work. Check your internet connection and try again.')}};
 
 /* ---------- orientation ---------- */
 // W3C Z-X'-Y'' angles to a matrix (rows: east, north, up; columns: device x, y, z)
@@ -463,7 +508,7 @@ function loop(){
  else if(isIOS&&!flatSeen)say('Hold your phone flat for a moment to set the compass',1);
  else if(Date.now()>msgEnd)$('msg').hidden=true;
  requestAnimationFrame(loop)}
-function begin(){$('start').hidden=true;$('panel').hidden=false;gps();if(!running){running=true;size();loop()}}
+function begin(){$('start').hidden=true;$('panel').hidden=false;if(!running){running=true;size();loop()}}
 async function startCam(){
  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
   video.srcObject=s;video.hidden=false;await video.play();camOn=true}
@@ -488,11 +533,12 @@ $('date').onchange=e=>{const[y,m,d]=e.target.value.split('-').map(Number);if(!y)
 $('now').onclick=()=>{live=true;last=0};
 $('align').onclick=()=>{if(!R)return say('Align works once the motion sensors are on.');aligning=!aligning;$('align').setAttribute('aria-pressed',aligning);$('align').textContent=aligning?'Done':'Align'};
 $('opt').onclick=()=>{const h=$('more').hidden=!$('more').hidden;$('opt').setAttribute('aria-expanded',!h)};
-$('gps').onclick=gps;
-$('lat').onchange=$('lon').onchange=()=>{const a=parseFloat($('lat').value),o=parseFloat($('lon').value);if(Math.abs(a)<=90&&Math.abs(o)<=180)setLoc(a,o,0,'Entered location',true);else say('Check the latitude and longitude.')};
 const setFov=()=>{fov=+$('fov').value;$('fovv').textContent=fov;store.set('fov',fov)};$('fov').value=fov;$('fovv').textContent=fov;$('fov').oninput=setFov;
 addEventListener('resize',size);
-setLoc(loc.lat,loc.lon,loc.alt,locNote,false);
+// A chosen place is reused. A phone location is found again, without asking if it was already allowed.
+{const old=store.get('place');
+ if(old&&!old.gps)choose(old);
+ else{where();if(old)navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted'&&!loc)gps()}).catch(()=>{})}}
 window.__t={pos,proj,bodies,setR:()=>R,get trim(){return trim},get decl(){return decl}};
 }
 </script></body></html>
