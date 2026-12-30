@@ -70,10 +70,10 @@ h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
  <button id="gps">Turn on my location</button>
  <p id="locmsg" role="status"></p>
  <button id="keep" hidden></button>
- <form id="find" role="search"><input id="q" type="search" placeholder="Or search for a place" aria-label="Search for a place" autocomplete="off" enterkeyhint="search"><button>Search</button></form>
+ <form id="find" role="search"><input id="q" type="search" placeholder="Or search town or suburb" aria-label="Search for a place" autocomplete="off" enterkeyhint="search"><button>Search</button></form>
  <div id="hits"></div>
  <details><summary>Enter coordinates</summary><form id="coords"><div class="two"><label>Latitude<input id="lat" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input id="lon" type="number" step="any" min="-180" max="180" required></label></div><button style="margin-top:8px">Use these coordinates</button></form></details>
- <p class="note">Your location stays on this phone. Search words are sent to OpenStreetMap. Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+ <p class="note">Your location stays on this phone. Search words are sent to Open-Meteo. Place search by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, using GeoNames data.</p>
 </div></section>
 <script>/*
  MIT
@@ -392,7 +392,9 @@ function text(){
 function setLoc(l){loc=l;obs=new A.Observer(l.lat,l.lon,l.alt||0);
  try{decl=magDecl(l.lat,l.lon)}catch{decl=0}
  store.set('place',l);
- const far=Math.abs(((l.lon/15+t.getTimezoneOffset()/60+36)%24)-12)>2.5;       // the phone's clock doesn't suit this place
+ const wall=z=>t.toLocaleString('en',{timeZone:z});
+ let far;try{far=l.tz&&wall(l.tz)!==wall()}catch{}
+ far??=Math.abs(((l.lon/15+t.getTimezoneOffset()/60+36)%24)-12)>2.5;       // the phone's clock doesn't suit this place
  $('placeS').textContent=l.name;$('placeP').textContent=l.name+(far?" (times on your phone's clock)":'');
  refresh()}
 
@@ -415,13 +417,22 @@ function gps(quiet){
   fail,{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
 $('gps').onclick=()=>gps();$('change').onclick=$('changeP').onclick=where;
 $('coords').onsubmit=e=>{e.preventDefault();const la=+$('lat').value,lo=+$('lon').value;choose({lat:la,lon:lo,name:`${la.toFixed(3)}, ${lo.toFixed(3)}`})};
-// OpenStreetMap's search allows light use only: search on submit, never on each key press.
+// Open-Meteo matches place names only, so "Orange NSW" is searched as "Orange" with NSW matches listed first.
+const STATES={nsw:'new south wales',vic:'victoria',qld:'queensland',tas:'tasmania',sa:'south australia',wa:'western australia',nt:'northern territory',act:'australian capital territory',uk:'united kingdom',usa:'united states'};
+async function lookup(q){
+ let words=q.split(/[\s,]+/).filter(Boolean),extra=[];
+ const comma=q.indexOf(',');if(comma>0){words=q.slice(0,comma).trim().split(/\s+/);extra=q.slice(comma+1).trim().split(/[\s,]+/).filter(Boolean)}
+ if(words.length>1&&STATES[words.at(-1).toLowerCase()])extra.unshift(words.pop());
+ const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=30&language=en&format=json&name='+encodeURIComponent(words.join(' ')),{signal:AbortSignal.timeout?.(12000)});
+ if(!r.ok)throw 0;
+ const want=extra.map(w=>STATES[w.toLowerCase()]||w.toLowerCase()),score=p=>{const h=[p.admin1,p.admin2,p.country].join(' ').toLowerCase();return want.filter(w=>h.includes(w)).length};
+ return((await r.json()).results||[]).map((p,i)=>[score(p),-i,p]).sort((x,y)=>y[0]-x[0]||y[1]-x[1]).slice(0,6).map(x=>x[2])}
 $('find').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;const id=++ask;$('q').blur();$('hits').replaceChildren();note('Searching…');
- try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q='+encodeURIComponent(q),{signal:AbortSignal.timeout?.(12000)});
-  if(!r.ok)throw 0;const list=await r.json();if(id!==ask)return;
-  note(list.length?'':'No places found. Check the spelling, or add a state or country.');
-  $('hits').replaceChildren(...list.map(p=>{const parts=p.display_name.split(', '),name=p.name||parts.slice(0,2).join(' '),b=document.createElement('button'),sm=document.createElement('small');
-   sm.textContent=parts.slice(p.name?1:2).join(', ');b.append(name,sm);b.onclick=()=>choose({lat:+p.lat,lon:+p.lon,name});return b}))}
+ try{const list=await lookup(q);if(id!==ask)return;
+  note(list.length?'':'No places found. Try just the name of the town, suburb or landmark. Street addresses are not covered.');
+  $('hits').replaceChildren(...list.map(p=>{const b=document.createElement('button'),sm=document.createElement('small');
+   sm.textContent=[...new Set([p.admin2,p.admin1,p.country])].filter(x=>x&&x!==p.name).join(', ');b.append(p.name,sm);
+   b.onclick=()=>choose({lat:p.latitude,lon:p.longitude,alt:p.elevation||0,name:p.name,tz:p.timezone});return b}))}
  catch{if(id===ask)note('The search did not work. Check your internet connection and try again.')}};
 
 /* ---------- orientation ---------- */

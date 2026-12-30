@@ -12,7 +12,7 @@ The camera, compass and location need an `https://` address. In this repo, go to
 
 The app asks you to turn on location when it opens. You can also search for a place or enter coordinates, and change it later with **Change place**. Your choice is saved only on your phone.
 
-Place search uses [Nominatim](https://nominatim.org) with © OpenStreetMap contributors data. Its free server is for light use, so a class set of phones is better off using their own location.
+Place search uses the free [Open-Meteo](https://open-meteo.com) geocoding service with GeoNames data. It covers towns, suburbs and landmarks, not street addresses. The free service is for [non-commercial use](https://open-meteo.com/en/terms).
 
 ## Line it up
 
