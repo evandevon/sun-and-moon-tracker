@@ -10,16 +10,20 @@ The camera, compass and location need an `https://` address. In this repo, go to
 
 ## Choose a place
 
-The app asks you to turn on location when it opens. You can also search for a place or enter coordinates, and change it later with **Change**. Your choice is saved only on your phone.
+The app asks you to turn on location when it opens. You can also search for a place or enter coordinates, and change it later in **Info**. Your choice is saved only on your phone.
 
 Place search uses the free [Open-Meteo](https://open-meteo.com) geocoding service with GeoNames data. It covers towns, suburbs and landmarks, not street addresses. The free service is for [non-commercial use](https://open-meteo.com/en/terms).
+
+## The screen
+
+The camera fills the screen. The buttons at the top open **Info** (rising, setting, daylight and moon phase) and **Settings** over the view; tap the view to close them. The arrow in the bottom bar hides the sliders.
 
 ## Move through time
 
 - **Play:** runs through the chosen day at one hour a second, and repeats until you pause it.
 - **Time slider:** drag it and the sun and moon follow.
 - **Month slider:** jumps a month at a time, up to a year either way, keeping the same day of the month. The arrows step one month and can go further.
-- **Date:** pick an exact date to see its paths as solid lines and today's as dashed lines, with the differences in rising, setting, daylight and height. Turn the comparison off in **Settings**.
+- **Date:** pick an exact date to see its paths as solid lines and today's as dashed lines, with the differences listed in **Info**. Turn the comparison off in **Settings**.
 - **Season:** shows the season on the chosen date and how far through it you are, for the hemisphere of your place. Seasons start on 1 December, March, June and September.
 - **Whole sky:** switches between the camera view and a flat chart of the full paths.
 - **Now:** returns to the current time.
