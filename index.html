@@ -21,6 +21,7 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 #time,#month{width:100%;height:44px;display:block;accent-color:var(--sun)}
 .bar button{padding:0 10px}#when{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}#shown{font-weight:700;font-size:18px}
 #diff{white-space:pre-line;line-height:1.3;font-size:14px;color:#d5deeb;border-left:3px solid #fff8;padding-left:8px;margin-top:6px}
+#season{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px auto}#season>*{flex:none}#season #sBar{flex:1;height:10px;border-radius:5px;position:relative}#sDot{position:absolute;top:-3px;width:6px;height:16px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #0c1626}#sIcon{font-size:18px;line-height:1}#sDay{color:#d5deeb}
 #scrub,#months{display:flex;gap:10px;align-items:center}#scrub>div,#months>div{flex:1;min-width:0}#months button{flex:none;width:44px;padding:0;font-size:24px;line-height:1}#play{flex:none;min-width:92px;background:var(--sun);color:#221a00;font-weight:700}
 .ticks{display:flex;justify-content:space-between;font-size:12px;color:#d5deeb;margin-top:-8px}
 .bar{margin-top:8px}.bar label{display:flex;flex:1 1 146px;min-width:0;align-items:center;gap:6px}#more label.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:22px;height:22px}
@@ -44,7 +45,7 @@ h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
 #go,#gps{background:var(--sun);color:#221a00;font-weight:700;min-height:54px}
 #look{background:#0c1626b0}
 @media(orientation:landscape) and (max-height:500px){#panel{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;padding-top:6px}#panel>*{width:100%;margin-inline:0;max-width:none}
-#shownAt{grid-area:1/1}.rows{grid-area:2/1}#diff{grid-area:3/1/5/2;font-size:12px;align-self:start}#when{grid-area:1/2;margin:0}#scrub{grid-area:2/2}#months{grid-area:3/2}.bar{grid-area:4/2;margin-top:4px}#more{grid-area:5/1/6/3}.ticks{display:none}}
+#shownAt{grid-area:1/1}.rows{grid-area:2/1}#diff{grid-area:3/1/4/2;line-height:1.2;margin-top:2px;font-size:12px;align-self:start}#when{grid-area:1/2;margin:0}#season{grid-area:4/1;margin:0}#scrub{grid-area:2/2}#months{grid-area:3/2}.bar{grid-area:4/2;margin-top:4px}#more{grid-area:5/1/6/3}.ticks{display:none}}
 @media(orientation:portrait) and (max-height:640px){.ticks{display:none}#panel{padding-top:6px}#when{margin-top:2px}.bar{margin-top:0;gap:6px}}
 </style></head><body>
 <video id="cam" playsinline muted autoplay hidden></video>
@@ -55,6 +56,7 @@ h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
  <div class="rows"><div id="sunT"></div><div id="moonT"></div></div>
  <div id="diff" hidden></div>
  <div id="when"><span id="shown"></span><button id="now">Now</button></div>
+ <div id="season" role="img"><span id="sIcon"></span><b id="sName"></b><div id="sBar"><i id="sDot"></i></div><span id="sDay"></span></div>
  <div id="scrub"><button id="play">▶ Play</button><div><input id="time" type="range" min="0" max="1439" aria-label="Time of day"><div class="ticks" aria-hidden="true"><span>12 am</span><span>6 am</span><span>noon</span><span>6 pm</span><span>12 am</span></div></div></div>
  <div id="months"><button id="prev" aria-label="Back one month">‹</button><div><input id="month" type="range" min="-12" max="12" step="1" aria-label="Month"><div class="ticks" id="mticks" aria-hidden="true"></div></div><button id="next" aria-label="Forward one month">›</button></div>
  <div class="bar"><label>Date <input id="date" type="date"></label><button id="whole" aria-pressed="false">Whole sky</button><button id="align" aria-pressed="false">Align</button></div>
@@ -432,7 +434,7 @@ function text(today){
  if(goal==null)$('time').value=t.getHours()*60+t.getMinutes();
  put('shown',(live?'Now, ':'')+df.format(t)+', '+clk(t));
  $('time').setAttribute('aria-valuetext',clock(t));
- monthUi();
+ monthUi();seasonUi();
  const iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;if($('date').value!==iso)$('date').value=iso;
  $('now').setAttribute('aria-pressed',live);
  put('exact','Exact direction, for checking against another app. '+Object.keys(bodies).map(n=>{const q=bodies[n].now;return`${n}: ${q.az.toFixed(1)}° from true north (${((q.az-decl+360)%360).toFixed(1)}° on a magnetic compass), ${q.alt.toFixed(1)}° high.`}).join(' '));
@@ -695,6 +697,18 @@ function toMonth(v){
  const n=new Date(),want=anchor??n.getDate(),d=new Date(t);d.setDate(1);d.setFullYear(n.getFullYear(),n.getMonth()+v,1);
  d.setDate(Math.min(want,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));live=false;t=d;dirty=true}
 const mf=new Intl.DateTimeFormat([],{month:'short'}),myf=new Intl.DateTimeFormat([],{month:'short',year:'numeric'});
+// Seasons start on the 1st of the month, as they do in Australia: summer is December to February in the south, June to August in the north.
+const SEASONS=[['Summer','☀️','#ffb52e'],['Autumn','🍂','#d9682f'],['Winter','❄️','#7fb8f0'],['Spring','🌱','#6fc46a']];
+function season(d,lat){
+ const m=(d.getMonth()+1)%12,k=(Math.floor(m/3)+(lat<0?0:2))%4,part=m%3;       // m counts months from December
+ const a=new Date(d.getFullYear(),d.getMonth()-part,1),z=new Date(a.getFullYear(),a.getMonth()+3,1),n=x=>Math.round((x-a)/864e5);
+ return{k,part,day:n(new Date(d.getFullYear(),d.getMonth(),d.getDate()))+1,of:n(z)}}
+function seasonUi(){
+ const q=season(t,loc.lat),e=$('season'),key=[q.k,q.day,q.of].join();if(e.dataset.k===key)return;e.dataset.k=key;
+ const[name,icon,c]=SEASONS[q.k],before=SEASONS[(q.k+3)%4][2],after=SEASONS[(q.k+1)%4][2],full=['Early ','Mid-','Late '][q.part]+name.toLowerCase();
+ put('sIcon',icon);put('sName',full);$('sName').style.color=c;put('sDay',`day ${q.day} of ${q.of}`);
+ $('sBar').style.background=`linear-gradient(90deg,${before},${c} 35%,${c} 65%,${after})`;$('sDot').style.left=(q.day-.5)/q.of*100+'%';
+ e.setAttribute('aria-label',`${full}, day ${q.day} of ${q.of}`)}
 function monthUi(){
  const v=String(Math.max(-12,Math.min(12,monthsAway()))),e=$('month');if(e.value!==v)e.value=v;e.setAttribute('aria-valuetext',myf.format(t));
  const n=new Date(),at=k=>new Date(n.getFullYear(),n.getMonth()+k,1),names=['1 year ago',mf.format(at(-6)),'now',mf.format(at(6)),'in 1 year'],box=$('mticks');

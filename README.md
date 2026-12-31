@@ -20,6 +20,7 @@ Place search uses the free [Open-Meteo](https://open-meteo.com) geocoding servic
 - **Time slider:** drag it and the sun and moon follow.
 - **Month slider:** jumps a month at a time, up to a year either way, keeping the same day of the month. The arrows step one month and can go further.
 - **Date:** pick an exact date to see its paths as solid lines and today's as dashed lines, with the differences in rising, setting, daylight and height. Turn the comparison off in **Settings**.
+- **Season:** shows the season on the chosen date and how far through it you are, for the hemisphere of your place. Seasons start on 1 December, March, June and September.
 - **Whole sky:** switches between the camera view and a flat chart of the full paths.
 - **Now:** returns to the current time.
 
