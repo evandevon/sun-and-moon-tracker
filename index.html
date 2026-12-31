@@ -58,10 +58,13 @@ h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
  <div id="scrub"><button id="play">▶ Play</button><div><input id="time" type="range" min="0" max="1439" aria-label="Time of day"><div id="ticks" aria-hidden="true"><span>12 am</span><span>6 am</span><span>noon</span><span>6 pm</span><span>12 am</span></div></div></div>
  <div class="bar"><label>Date <input id="date" type="date"></label><button id="now">Now</button><button id="whole" aria-pressed="false">Whole sky</button><button id="align" aria-pressed="false">Align</button><button id="opt" aria-expanded="false">Settings</button></div>
  <div id="more" hidden>
+  <p id="exact"></p>
   <p id="info"></p>
   <label class="tick"><input id="cmp" type="checkbox">Compare with today when another date is chosen</label>
-  <label><span>Camera zoom match: <span id="fovv"></span>°</span><input id="fov" type="range" min="40" max="100"></label>
-  <p>If the overlay slides faster or slower than the scene as you turn, adjust this. It is remembered on this phone.</p>
+  <div class="two" id="lensRow" hidden><button id="lens">Switch lens</button><button id="match">Match zoom</button></div>
+  <p id="lensP" hidden></p>
+  <label><span>Camera field of view: <span id="fovv"></span>°</span><input id="fov" type="range" min="35" max="125"></label>
+  <p>If the overlay slides faster or slower than the scene as you turn, tap Match zoom or adjust this. It is remembered for each lens.</p>
  </div>
 </section>
 <main id="start" class="screen" hidden><div>
@@ -356,8 +359,9 @@ const dir=a=>DIRS[Math.round(a/22.5)%16];
 /* ---------- state ---------- */
 let loc=null;                                    // {lat, lon, alt, name, gps, acc}; there is no built-in default
 let decl=0,obs,t=new Date(),live=true,trim=0,aligning=false;
+let compassErr=null,flatAt=0;                    // iPhone's own estimate of its compass error, and when the compass was last used
 let R=null,target=null,magnetic=false,offset=null,flatSeen=false,isIOS=false; // R: device->world (east,north,up)
-let view={az:0,alt:15},fov=store.get('fov')||65,camOn=false;
+let view={az:0,alt:15},fov=65,camOn=false;
 
 /* ---------- astronomy ---------- */
 function pos(body,d){const e=A.Equator(body,d,obs,true,true),h=A.Horizon(d,obs,e.ra,e.dec,'normal');return{az:h.azimuth,alt:h.altitude}}
@@ -380,7 +384,7 @@ function track(b,n,d){
  if(!p||b.obs!==obs||d<p.ok[0]||d>p.ok[1]){b.pass=findPass(n,d);b.obs=obs;b.pts=[];b.hours=[];
   for(let m=b.pass.from;m<=b.pass.to;m+=6e5)b.pts.push(pos(n,new Date(m)));
   const h=new Date(b.pass.from);h.setMinutes(60,0,0);
-  for(;h<=b.pass.to;h.setTime(+h+H)){const q=pos(n,h);if(q.alt>0)b.hours.push({...q,h:h.getHours(),label:hr(h)})}}
+  for(;h<=b.pass.to;h.setTime(+h+H)){const q=pos(n,h);if(q.alt>0)b.hours.push({...q,label:hr(h)})}}
  b.now=pos(n,d)}
 function phase(d){const ph=A.MoonPhase(d),q=Math.round(ph/90)%4;
  return{lit:A.Illumination('Moon',d).phase_fraction,phase:Math.abs(norm(ph-q*90))<7?['New moon','First quarter','Full moon','Last quarter'][q]:['Waxing crescent','Waxing gibbous','Waning gibbous','Waning crescent'][Math.floor(ph/90)]}}
@@ -429,6 +433,7 @@ function text(today){
  $('time').setAttribute('aria-valuetext',clock(t));
  const iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;if($('date').value!==iso)$('date').value=iso;
  $('now').setAttribute('aria-pressed',live);
+ put('exact','Exact direction, for checking against another app. '+Object.keys(bodies).map(n=>{const q=bodies[n].now;return`${n}: ${q.az.toFixed(1)}° from true north (${((q.az-decl+360)%360).toFixed(1)}° on a magnetic compass), ${q.alt.toFixed(1)}° high.`}).join(' '));
  put('info',`${loc.name}: ${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)}${loc.acc?`, accurate to about ${loc.acc<1000?Math.round(loc.acc)+' m':Math.round(loc.acc/1000)+' km'}`:''}. Times are in this phone's time zone. Compass correction to true north: ${Math.abs(decl).toFixed(1)}° ${decl<0?'west':'east'}. Hills and buildings will hide the sun and moon later than the listed rise and earlier than the listed set.`)}
 function setLoc(l){loc=l;obs=new A.Observer(l.lat,l.lon,l.alt||0);
  try{decl=magDecl(l.lat,l.lon)}catch{decl=0}
@@ -488,10 +493,10 @@ function onOri(e){
  target=matrix(e.alpha,e.beta,e.gamma);
  if(ios){isIOS=true;
   // iPhone angles start from an arbitrary direction: tie them to the compass, which is reliable only when the phone is fairly flat
-  const x=target[0][1],y=target[1][1],flat=Math.hypot(x,y)>.6;
+  const x=target[0][1],y=target[1][1],flat=Math.hypot(x,y)>.8;
   if(e.webkitCompassAccuracy>=0&&(flat||!flatSeen)){
    const o=norm(e.webkitCompassHeading-Math.atan2(x,y)/RAD);
-   offset=offset==null||flat&&!flatSeen?o:norm(offset+norm(o-offset)*.04);if(flat)flatSeen=true}}
+   offset=offset==null||flat&&!flatSeen?o:norm(offset+norm(o-offset)*.04);if(flat){flatSeen=true;flatAt=Date.now();compassErr=e.webkitCompassAccuracy}}}
  if(!R)R=target}
 function smooth(){if(!target||!R)return;
  let d=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)d+=Math.abs(target[i][j]-R[i][j]);
@@ -503,8 +508,8 @@ function smooth(){if(!target||!R)return;
 /* ---------- drawing ---------- */
 const cv=$('sky'),g=cv.getContext('2d'),video=$('cam');let W,Ht,F;
 function size(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;Ht=innerHeight;cv.width=W*r;cv.height=Ht*r;g.setTransform(r,0,0,r,0,0)}
-function focal(){const vw=camOn&&video.videoWidth||W,vh=camOn&&video.videoHeight||Ht;
- return Math.max(W/vw,Ht/vh)*Math.max(vw,vh)/2/Math.tan(fov/2*RAD)}  // the video is cropped to cover the screen
+function focal(f=fov){const vw=camOn&&video.videoWidth||W,vh=camOn&&video.videoHeight||Ht;
+ return Math.max(W/vw,Ht/vh)*Math.max(vw,vh)/2/Math.tan(f/2*RAD)}  // the video is cropped to cover the screen
 function vec(az,alt){const c=Math.cos(alt*RAD);return[Math.sin(az*RAD)*c,Math.cos(az*RAD)*c,Math.sin(alt*RAD)]}
 function cam(az,alt){                              // to camera space: right, up, forward
  if(R){const v=vec(az-(offset||0)-decl-trim,alt),d=[0,1,2].map(j=>R[0][j]*v[0]+R[1][j]*v[1]+R[2][j]*v[2]);
@@ -541,6 +546,25 @@ const SKY=[[-18,[7,13,30],[27,42,74]],[-6,[27,44,86],[150,96,100]],[0,[45,84,140
 function skyAt(alt){                               // blends from night through twilight to day
  let i=0;while(i<2&&alt>SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1],k=Math.max(0,Math.min(1,(alt-a[0])/(b[0]-a[0])));
  return[1,2].map(j=>`rgb(${a[j].map((v,c)=>Math.round(v+(b[j][c]-v)*k))})`)}
+// In the small whole-sky chart, give every hour a spot clear of the other hours and of both paths.
+let spots=null;
+function hourSpots(){
+ const S=bodies.Sun,M=bodies.Moon,key=[W,chart.k,chart.y,chart.mid,chart.half].join();
+ if(spots&&spots.key===key&&spots.s===S.hours&&spots.m===M.hours)return spots;
+ const dots=[],path=[],placed=[],at=new Map();g.font='600 11px system-ui,sans-serif';
+ for(const n in bodies){for(const h of bodies[n].hours){const q=proj(h.az,h.alt);if(q)dots.push({h,n,q,w:g.measureText(h.label.replace(/\s/g,'')).width/2+2})}
+  let a=null;for(const p of bodies[n].pts){const q=p.alt>=-1?proj(p.az,p.alt):null;
+   if(q&&a&&Math.abs(q[0]-a[0])<W/2)for(let i=0;i<4;i++)path.push([a[0]+(q[0]-a[0])*i/4,a[1]+(q[1]-a[1])*i/4]);a=q}}
+ for(const d of dots){let best,low=1/0;
+  for(const rad of[1,1.7])for(let i=0;i<12;i++){const a=i*Math.PI/6,x=d.q[0]+Math.cos(a)*(d.w+6)*rad,y=d.q[1]+Math.sin(a)*13*rad;
+   let c=(rad-1)*6+(d.n==='Sun'?1+Math.sin(a):1-Math.sin(a));             // sun hours lean above the path, moon hours below
+   if(x<d.w||x>W-d.w)c+=200;if(y>chart.y-6||y<8)c+=60;
+   for(const o of placed){const ox=d.w+o.w-Math.abs(x-o.x),oy=13-Math.abs(y-o.y);if(ox>0&&oy>0)c+=30+ox*oy}
+   for(const o of dots)if(Math.abs(o.q[0]-x)<d.w+3&&Math.abs(o.q[1]-y)<9)c+=12;
+   for(const o of path)if(Math.abs(o[0]-x)<d.w&&Math.abs(o[1]-y)<6)c+=2;
+   if(c<low){low=c;best={x,y,w:d.w}}}
+  placed.push(best);at.set(d.h,best)}
+ return spots={key,s:S.hours,m:M.hours,at}}
 function drawGhosts(){                             // today's paths, dashed, with today's sun and moon at the same clock time
  for(const n in ghosts){const b=ghosts[n];g.globalAlpha=.75;line(b.pts.filter(p=>p.alt>=-.9),b.color,2,[7,7]);
   const q=proj(b.now.az,b.now.alt);g.globalAlpha=b.now.alt<-.9?.35:.8;
@@ -561,9 +585,11 @@ function draw(){
  if(comparing)drawGhosts();
  for(const n in bodies){const b=bodies[n];
   line(b.pts.filter(p=>p.alt>=-.9),b.color,4);line(b.pts.filter(p=>p.alt<=.5&&p.az>180),b.color,2,[2,8]);line(b.pts.filter(p=>p.alt<=.5&&p.az<=180),b.color,2,[2,8]);
-  for(const h of b.hours){const q=proj(h.az,h.alt);if(!q)continue;g.beginPath();g.arc(...q,5,0,7);g.fillStyle=b.color;g.strokeStyle='#000a';g.lineWidth=2;g.stroke();g.fill();if(!whole||h.h%3===0&&h.alt>8)label(h.label,q[0],q[1]+(n==='Sun'?-17:18),b.color,14)}
+  for(const h of b.hours){const q=proj(h.az,h.alt);if(!q)continue;g.beginPath();g.arc(...q,whole?3.5:5,0,7);g.fillStyle=b.color;g.strokeStyle='#000a';g.lineWidth=2;g.stroke();g.fill();
+   if(!whole)label(h.label,q[0],q[1]+(n==='Sun'?-17:18),b.color,14)}
   for(const k of['rise','set'])if(b.pass[k]){const e=b.ends?.[k]?.t===+b.pass[k]?b.ends[k]:((b.ends??={})[k]={t:+b.pass[k],...pos(n,b.pass[k])});
    const q=proj(e.az,0);if(q){g.beginPath();g.arc(...q,7,0,7);g.fillStyle='#0c1626';g.fill();g.strokeStyle=b.color;g.lineWidth=3;g.stroke();label(`${n}${k} ${clock(b.pass[k])}`,q[0],q[1]+(n==='Sun'?40:62),b.color,15)}}}
+ if(whole){const{at}=hourSpots();for(const n in bodies)for(const h of bodies[n].hours){const o=at.get(h);if(o)label(h.label.replace(/\s/g,''),o.x,o.y,bodies[n].color,11)}}
  const s=bodies.Sun,m=bodies.Moon,qs=proj(s.now.az,s.now.alt),qm=proj(m.now.az,m.now.alt);
  if(qs){const f=s.now.alt<-.9;g.globalAlpha=f?.45:1;g.beginPath();g.arc(...qs,20,0,7);g.fillStyle='#ffc93c59';g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.beginPath();g.arc(...qs,6,0,7);g.fillStyle=s.color;g.fill();if(!whole||!f)label('Sun '+Math.round(s.now.alt)+'° high',qs[0],qs[1]+(whole&&s.now.alt<16?-32:34),s.color,15);g.globalAlpha=1}
  if(qm){const a=vec(m.now.az,m.now.alt),b=vec(s.now.az,s.now.alt),v=a.map((x,i)=>x+b[i]*.03),l=Math.hypot(...v);
@@ -573,7 +599,7 @@ function draw(){
 
 /* ---------- messages, loop, controls ---------- */
 let msgEnd=0;function say(s,sec=4){$('msg').firstChild.textContent=s;$('msg').hidden=false;msgEnd=Date.now()+sec*1000}
-let last=0,dirty=false,running=false;
+let last=0,dirty=false,running=false,nagged=0;
 // Time moves in three ways: live, eased towards the slider, or playing at one hour a second.
 let goal=null,playing=false,frame=0;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -589,15 +615,56 @@ function loop(now=performance.now()){
  advance(now);
  if(live&&Date.now()-last>5000){t=new Date();last=Date.now();refresh()}else if(dirty){dirty=false;refresh()}
  draw();
- if(aligning)say('Drag sideways until the marker sits on the real sun or moon',1);
+ if(matching&&!whole){if(Date.now()>msgEnd)say(matching.length?'Now turn until it is near the edge of the screen, and tap it again':'Tap something far away, near one side of the screen',.2)}
+ else if(aligning)say('Drag sideways until the marker sits on the real sun or moon',1);
  else if(isIOS&&!flatSeen)say('Hold your phone flat for a moment to set the compass',1);
+ else if(isIOS&&!whole&&Date.now()-flatAt<4000&&compassErr>15)say(`Compass may be out by ${Math.round(compassErr)}°. Move away from metal and wave the phone in a figure 8`,3);
+ else if(isIOS&&!whole&&Date.now()-flatAt>18e4&&Date.now()-nagged>18e4){nagged=Date.now();say('Hold your phone flat for a moment to refresh the compass',6)}
  else if(Date.now()>msgEnd)$('msg').hidden=true;
  requestAnimationFrame(loop)}
 function begin(){$('start').hidden=true;$('panel').hidden=false;if(!running){running=true;size();loop()}}
+// Phones have several rear lenses and browsers don't say how wide each one is. Android numbers them, and 0 is the main one.
+let lenses=[],lensId='';
+const lensKey=()=>'fov-'+(lenses.find(d=>d.deviceId===lensId)?.label||'main');
+async function openCam(id){
+ video.srcObject?.getTracks().forEach(k=>k.stop());
+ const s=await navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'environment'}}),width:{ideal:1920},height:{ideal:1080}},audio:false});
+ video.srcObject=s;video.hidden=false;await video.play();camOn=true;
+ const k=s.getVideoTracks()[0],z=k.getCapabilities?.().zoom;lensId=k.getSettings().deviceId||id||'';
+ if(z&&z.min<=1&&z.max>=1&&k.getSettings().zoom!==1)await k.applyConstraints({advanced:[{zoom:1}]}).catch(()=>{})}
+function lensUi(){
+ const i=lenses.findIndex(d=>d.deviceId===lensId),main=i<0||mainLens(lenses[i])||!lenses.some(mainLens);
+ setFov(store.get(lensKey())||(main?65:100),false);
+ $('lensRow').hidden=!camOn;$('lens').hidden=lenses.length<2;$('lensP').hidden=lenses.length<2;
+ put('lensP',`Using rear lens ${i+1} of ${lenses.length}${lenses.some(mainLens)?main?', the main camera':', not the main camera':''}. The overlay fits best on the main camera.`)}
+const mainLens=d=>/\b0, facing back/i.test(d.label)||/^back camera$/i.test(d.label);
 async function startCam(){
- try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-  video.srcObject=s;video.hidden=false;await video.play();camOn=true}
- catch{say(isSecureContext?'No camera access, so showing a drawn sky instead.':'The camera needs an https:// address.',6)}}
+ try{await openCam();
+  lenses=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput'&&/back|rear|environment/i.test(d.label));
+  const want=lenses.find(d=>d.deviceId===store.get('lens'))||lenses.find(mainLens);
+  if(want&&want.deviceId!==lensId)await openCam(want.deviceId).catch(()=>openCam());
+  lensUi()}
+ catch{camOn=false;video.hidden=true;say(isSecureContext?'No camera access, so showing a drawn sky instead.':'The camera needs an https:// address.',6)}}
+$('lens').onclick=async()=>{
+ $('lens').disabled=true;const from=lensId,i=lenses.findIndex(d=>d.deviceId===from),next=lenses[(i+1)%lenses.length];
+ try{await openCam(next.deviceId);store.set('lens',next.deviceId)}
+ catch{say('That lens is not available to the browser.');await openCam(from).catch(()=>{camOn=false;video.hidden=true})}
+ lensUi();$('lens').disabled=false};
+
+/* ---------- matching the zoom: the same object tapped in two places, with the turn between them known ---------- */
+let matching=null;
+function ray(p,f){                                 // world direction of a screen point, for field of view f
+ const F=focal(f),a=(p.x-W/2)/F,b=(Ht/2-p.y)/F,l=Math.hypot(a,b,1),d=[(a*p.c+b*p.s)/l,(b*p.c-a*p.s)/l,-1/l];
+ return p.R.map(q=>q[0]*d[0]+q[1]*d[1]+q[2]*d[2])}
+function matchTap(x,y){
+ const o=(screen.orientation?.angle??window.orientation??0)*RAD,p={x,y,R:R.map(q=>[...q]),c:Math.cos(o),s:Math.sin(o)};
+ if(!matching.length){matching.push(p);return}
+ const q=matching[0];if(Math.hypot(x-q.x,y-q.y)<Math.min(W,Ht)*.25){say('Turn further, so it moves well across the screen, then tap it again',4);return}
+ matching=null;let best=0,low=9;
+ for(let f=35;f<=125;f+=.25){const u=ray(q,f),v=ray(p,f),e=Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]);if(e<low){low=e;best=f}}
+ if(low>.05||best<=35||best>=125)return say('That did not match up. Tap Match zoom to try again with something far away.',6);
+ setFov(best);say(`Matched. This lens sees about ${Math.round(best)}°.`,5)}
+$('match').onclick=()=>{if(!R)return say('This needs the motion sensors.');setWhole(false);aligning=false;$('align').setAttribute('aria-pressed',false);$('align').textContent='Align';matching=matching?null:[];if(matching)$('opt').click()};
 $('go').onclick=async()=>{
  const O=window.DeviceOrientationEvent;let ok=!!O;
  const ask=O?.requestPermission?O.requestPermission().catch(()=>'denied'):null;     // must be the first thing a tap does on iPhone
@@ -613,7 +680,7 @@ $('look').onclick=()=>{setWhole(true);begin();say('Tap Play, or drag the time sl
 $('play').onclick=()=>{play(!playing);if(playing&&!whole)say('Tap Whole sky to see both paths at once',5)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&camOn){video.play().catch(()=>{});navigator.wakeLock?.request('screen').catch(()=>{})}});
 let drag=null;
-cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointerdown=e=>{if(matching&&R)return matchTap(e.clientX,e.clientY);drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!drag||whole)return;const dx=(e.clientX-drag[0])/F/RAD,dy=(e.clientY-drag[1])/F/RAD;drag=[e.clientX,e.clientY];
  if(R){if(aligning)trim=norm(trim-dx)}else{view.az=(view.az-dx+360)%360;view.alt=Math.max(-40,Math.min(85,view.alt+dy))}};
 cv.onpointerup=cv.onpointercancel=()=>drag=null;
@@ -623,12 +690,13 @@ $('now').onclick=()=>{play(false);goal=null;live=true;last=0};
 $('cmp').checked=store.get('cmp')!==false;$('cmp').onchange=e=>{store.set('cmp',e.target.checked);dirty=true};
 $('align').onclick=()=>{if(!R)return say('Align works once the motion sensors are on.');aligning=!aligning;$('align').setAttribute('aria-pressed',aligning);$('align').textContent=aligning?'Done':'Align'};
 $('opt').onclick=()=>{const h=$('more').hidden=!$('more').hidden;$('opt').setAttribute('aria-expanded',!h)};
-const setFov=()=>{fov=+$('fov').value;$('fovv').textContent=fov;store.set('fov',fov)};$('fov').value=fov;$('fovv').textContent=fov;$('fov').oninput=setFov;
+function setFov(v,save=true){fov=v;$('fov').value=v;$('fovv').textContent=Math.round(v);if(save)store.set(lensKey(),v)}
+setFov(fov,false);$('fov').oninput=e=>setFov(+e.target.value);
 addEventListener('resize',size);
 // A chosen place is reused. A phone location is found again, without asking if it was already allowed.
 {const old=store.get('place');
  if(old&&!old.gps)choose(old);
  else{where();if(old)navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted'&&!loc)gps()}).catch(()=>{})}}
-window.__t={get t(){return t},ghosts,pos,proj,bodies,setR:()=>R,get trim(){return trim},get decl(){return decl}};
+window.__t={get t(){return t},ghosts,pos,proj,bodies,setR:()=>R,get trim(){return trim},get fov(){return fov},get lens(){return lensId},get decl(){return decl}};
 }
 </script></body></html>
