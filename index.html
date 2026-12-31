@@ -25,10 +25,10 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 #panel>div{max-width:680px;margin-inline:auto;display:flex;align-items:center;gap:8px;height:44px}
 #panel button{flex:none;width:44px;padding:0;background:none;font-size:22px;line-height:1}#panel #play{color:var(--sun);font-size:20px}
 #panel #now{width:auto;min-height:32px;padding:0 12px;font-size:14px;background:#ffffff24}#panel #now[aria-pressed=true]{background:var(--sun)}
-#fold svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;display:block;margin:auto}#panel.folded #fold svg{transform:rotate(180deg)}#panel.folded>div:not(#when){display:none}
-#pick{position:relative;display:flex;align-items:center;height:32px;padding:0 10px;border-radius:10px;background:#ffffff24;font-weight:700;font-size:15px;white-space:nowrap}#pick:focus-within{outline:3px solid var(--sun)}
+#panel #fold{width:36px}#fold svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;display:block;margin:auto}#panel.folded #fold svg{transform:rotate(180deg)}#panel.folded>div:not(#when){display:none}
+#pick{position:relative;display:flex;align-items:center;height:32px;padding:0 10px;border-radius:10px;background:#ffffff24;font-weight:700;font-size:14px;white-space:nowrap}#pick:focus-within{outline:3px solid var(--sun)}
 #date{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
-#clock{flex:1 0 68px;min-width:68px;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;white-space:nowrap}
+#clock{flex:1 0 68px;min-width:68px;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;white-space:nowrap}
 #time,#month{flex:1;min-width:0;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;--track:#fff6}
 #time::-webkit-slider-runnable-track,#month::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--track)}
 #time::-moz-range-track,#month::-moz-range-track{height:8px;border-radius:4px;background:var(--track)}
