@@ -18,14 +18,14 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 #panel>*{max-width:680px;margin-inline:auto}
 .rows{display:grid;gap:4px;font-size:15px}.rows b{display:inline-block;min-width:3.2em}
 #sunT b{color:var(--sun)}#moonT b{color:var(--moon)}
-#time{width:100%;height:44px;display:block;accent-color:var(--sun)}
-.bar button{padding:0 10px}#shown{font-weight:700;font-size:18px;margin-top:8px}
+#time,#month{width:100%;height:44px;display:block;accent-color:var(--sun)}
+.bar button{padding:0 10px}#when{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}#shown{font-weight:700;font-size:18px}
 #diff{white-space:pre-line;line-height:1.3;font-size:14px;color:#d5deeb;border-left:3px solid #fff8;padding-left:8px;margin-top:6px}
-#scrub{display:flex;gap:10px;align-items:center}#scrub>div{flex:1;min-width:0}#play{flex:none;min-width:92px;background:var(--sun);color:#221a00;font-weight:700}
-#ticks{display:flex;justify-content:space-between;font-size:12px;color:#d5deeb;margin-top:-8px}
-.bar{margin-top:8px}.bar label{display:flex;flex:1 1 200px;align-items:center;gap:8px}#more label.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:22px;height:22px}
+#scrub,#months{display:flex;gap:10px;align-items:center}#scrub>div,#months>div{flex:1;min-width:0}#months button{flex:none;width:44px;padding:0;font-size:24px;line-height:1}#play{flex:none;min-width:92px;background:var(--sun);color:#221a00;font-weight:700}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:#d5deeb;margin-top:-8px}
+.bar{margin-top:8px}.bar label{display:flex;flex:1 1 146px;min-width:0;align-items:center;gap:6px}#more label.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:22px;height:22px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bar input[type=date]{min-height:44px;border:0;border-radius:10px;background:#ffffff24;padding:0 10px;flex:1 1 112px;min-width:0}
+.bar input[type=date]{min-height:44px;border:0;border-radius:10px;background:#ffffff24;padding:0 6px;font-size:14px;flex:1 1 90px;min-width:0}
 #more{padding-top:12px;display:grid;gap:10px;max-height:42vh;overflow:auto}
 #more label{display:grid;gap:2px;font-size:15px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -43,20 +43,21 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
 #go,#gps{background:var(--sun);color:#221a00;font-weight:700;min-height:54px}
 #look{background:#0c1626b0}
-@media(orientation:landscape) and (max-height:500px){#panel{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:20px;padding-top:6px}#panel>*{width:100%;margin-inline:0;max-width:none}
-#shownAt{grid-area:1/1}.rows{grid-area:2/1}#diff{grid-area:3/1;font-size:12px;align-self:start}#shown{grid-area:1/2;margin:0;align-self:center}#scrub{grid-area:2/2}.bar{grid-area:3/2;margin-top:4px}#more{grid-column:1/3}#ticks{display:none}}
-@media(orientation:portrait) and (max-height:640px){#ticks{display:none}#panel{padding-top:6px}#shown{margin-top:2px}.bar{margin-top:0;gap:6px}}
+@media(orientation:landscape) and (max-height:500px){#panel{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;padding-top:6px}#panel>*{width:100%;margin-inline:0;max-width:none}
+#shownAt{grid-area:1/1}.rows{grid-area:2/1}#diff{grid-area:3/1/5/2;font-size:12px;align-self:start}#when{grid-area:1/2;margin:0}#scrub{grid-area:2/2}#months{grid-area:3/2}.bar{grid-area:4/2;margin-top:4px}#more{grid-area:5/1/6/3}.ticks{display:none}}
+@media(orientation:portrait) and (max-height:640px){.ticks{display:none}#panel{padding-top:6px}#when{margin-top:2px}.bar{margin-top:0;gap:6px}}
 </style></head><body>
 <video id="cam" playsinline muted autoplay hidden></video>
 <canvas id="sky"></canvas>
 <div id="msg" role="status" hidden><span></span></div>
 <section id="panel" hidden>
- <div id="shownAt"><span id="placeP"></span><button id="changeP">Change place</button></div>
+ <div id="shownAt"><span id="placeP"></span><button id="changeP" aria-label="Change place">Change</button><button id="opt" aria-expanded="false">Settings</button></div>
  <div class="rows"><div id="sunT"></div><div id="moonT"></div></div>
  <div id="diff" hidden></div>
- <div id="shown"></div>
- <div id="scrub"><button id="play">▶ Play</button><div><input id="time" type="range" min="0" max="1439" aria-label="Time of day"><div id="ticks" aria-hidden="true"><span>12 am</span><span>6 am</span><span>noon</span><span>6 pm</span><span>12 am</span></div></div></div>
- <div class="bar"><label>Date <input id="date" type="date"></label><button id="now">Now</button><button id="whole" aria-pressed="false">Whole sky</button><button id="align" aria-pressed="false">Align</button><button id="opt" aria-expanded="false">Settings</button></div>
+ <div id="when"><span id="shown"></span><button id="now">Now</button></div>
+ <div id="scrub"><button id="play">▶ Play</button><div><input id="time" type="range" min="0" max="1439" aria-label="Time of day"><div class="ticks" aria-hidden="true"><span>12 am</span><span>6 am</span><span>noon</span><span>6 pm</span><span>12 am</span></div></div></div>
+ <div id="months"><button id="prev" aria-label="Back one month">‹</button><div><input id="month" type="range" min="-12" max="12" step="1" aria-label="Month"><div class="ticks" id="mticks" aria-hidden="true"></div></div><button id="next" aria-label="Forward one month">›</button></div>
+ <div class="bar"><label>Date <input id="date" type="date"></label><button id="whole" aria-pressed="false">Whole sky</button><button id="align" aria-pressed="false">Align</button></div>
  <div id="more" hidden>
   <p id="exact"></p>
   <p id="info"></p>
@@ -431,6 +432,7 @@ function text(today){
  if(goal==null)$('time').value=t.getHours()*60+t.getMinutes();
  put('shown',(live?'Now, ':'')+df.format(t)+', '+clk(t));
  $('time').setAttribute('aria-valuetext',clock(t));
+ monthUi();
  const iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;if($('date').value!==iso)$('date').value=iso;
  $('now').setAttribute('aria-pressed',live);
  put('exact','Exact direction, for checking against another app. '+Object.keys(bodies).map(n=>{const q=bodies[n].now;return`${n}: ${q.az.toFixed(1)}° from true north (${((q.az-decl+360)%360).toFixed(1)}° on a magnetic compass), ${q.alt.toFixed(1)}° high.`}).join(' '));
@@ -685,8 +687,21 @@ cv.onpointermove=e=>{if(!drag||whole)return;const dx=(e.clientX-drag[0])/F/RAD,d
  if(R){if(aligning)trim=norm(trim-dx)}else{view.az=(view.az-dx+360)%360;view.alt=Math.max(-40,Math.min(85,view.alt+dy))}};
 cv.onpointerup=cv.onpointercancel=()=>drag=null;
 $('time').oninput=e=>{play(false);live=false;goal=+e.target.value};
-$('date').onchange=e=>{const[y,m,d]=e.target.value.split('-').map(Number);if(!y||y<1900||y>2200)return;live=false;t=new Date(t);t.setFullYear(y,m-1,d);dirty=true};
-$('now').onclick=()=>{play(false);goal=null;live=true;last=0};
+$('date').onchange=e=>{const[y,m,d]=e.target.value.split('-').map(Number);if(!y||y<1900||y>2200)return;live=false;t=new Date(t);t.setFullYear(y,m-1,d);anchor=d;dirty=true};
+// The month slider counts from this month and keeps the day chosen in the date box: the 31st becomes the 28th in February, then the 31st again.
+let anchor=null;
+const monthsAway=()=>{const n=new Date();return(t.getFullYear()-n.getFullYear())*12+t.getMonth()-n.getMonth()};
+function toMonth(v){
+ const n=new Date(),want=anchor??n.getDate(),d=new Date(t);d.setDate(1);d.setFullYear(n.getFullYear(),n.getMonth()+v,1);
+ d.setDate(Math.min(want,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));live=false;t=d;dirty=true}
+const mf=new Intl.DateTimeFormat([],{month:'short'}),myf=new Intl.DateTimeFormat([],{month:'short',year:'numeric'});
+function monthUi(){
+ const v=String(Math.max(-12,Math.min(12,monthsAway()))),e=$('month');if(e.value!==v)e.value=v;e.setAttribute('aria-valuetext',myf.format(t));
+ const n=new Date(),at=k=>new Date(n.getFullYear(),n.getMonth()+k,1),names=['1 year ago',mf.format(at(-6)),'now',mf.format(at(6)),'in 1 year'],box=$('mticks');
+ if(box.dataset.k!==names.join()){box.dataset.k=names.join();box.replaceChildren(...names.map(x=>{const q=document.createElement('span');q.textContent=x;return q}))}}
+$('month').oninput=e=>toMonth(+e.target.value);
+$('prev').onclick=()=>toMonth(monthsAway()-1);$('next').onclick=()=>toMonth(monthsAway()+1);
+$('now').onclick=()=>{anchor=null;play(false);goal=null;live=true;last=0};
 $('cmp').checked=store.get('cmp')!==false;$('cmp').onchange=e=>{store.set('cmp',e.target.checked);dirty=true};
 $('align').onclick=()=>{if(!R)return say('Align works once the motion sensors are on.');aligning=!aligning;$('align').setAttribute('aria-pressed',aligning);$('align').textContent=aligning?'Done':'Align'};
 $('opt').onclick=()=>{const h=$('more').hidden=!$('more').hidden;$('opt').setAttribute('aria-expanded',!h)};
