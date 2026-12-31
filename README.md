@@ -14,6 +14,14 @@ The app asks you to turn on location when it opens. You can also search for a pl
 
 Place search uses the free [Open-Meteo](https://open-meteo.com) geocoding service with GeoNames data. It covers towns, suburbs and landmarks, not street addresses. The free service is for [non-commercial use](https://open-meteo.com/en/terms).
 
+## Move through time
+
+- **Play:** runs through the chosen day at one hour a second, and repeats until you pause it.
+- **Time slider:** drag it and the sun and moon follow.
+- **Date:** pick another date to see its paths as solid lines and today's as dashed lines, with the differences in rising, setting, daylight and height. Turn the comparison off in **Settings**.
+- **Whole sky:** switches between the camera view and a flat chart of the full paths.
+- **Now:** returns to the current time.
+
 ## Line it up
 
 - **Align:** drag until the marker sits on the real sun or moon, to correct compass error.
