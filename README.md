@@ -31,6 +31,7 @@ There are three views, on the opening screen and at the top of every view. The o
 - **Month slider:** jumps a month at a time, up to a year either way, keeping the same day of the month. The arrows step one month and can go further.
 - **Date:** pick an exact date to see its paths as solid lines and today's as dashed lines, with the differences listed in **Info**. Turn the comparison off in **Settings**.
 - **Season:** shows the season on the chosen date and how far through it you are, for the hemisphere of your place. Seasons start on 1 December, March, June and September.
+- **Rising and setting times:** tap one, in the picture or in **Info**, to go to that moment. Both show the pass on screen, which is the next one when the sun or moon is down.
 - **Now:** returns to the current time.
 
 ## Line it up

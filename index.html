@@ -44,7 +44,7 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 #compS>div{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}#dial{width:min(320px,82vw,100vh - var(--dock,140px) - 300px);min-width:120px}#dial.off{opacity:.35}#dial text{font:700 15px system-ui,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}#dial .n{fill:#ff7a6b}
 #compS b{display:block;white-space:nowrap;font-size:32px;line-height:1.15;font-variant-numeric:tabular-nums}#compS p{margin:0;max-width:320px;font-size:14px}#compS p+p{margin-top:6px;color:#d5deeb}
 @media(orientation:landscape) and (max-height:500px){#compS{top:calc(env(safe-area-inset-top) + 58px)}#compS>div{flex-direction:row;text-align:left}#dial{width:min(200px,100vh - var(--dock,140px) - 72px)}#compS p{max-width:260px}}
-#facts{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}#facts th,#facts td{text-align:left;font-weight:400;padding:3px 6px 3px 0;vertical-align:top}#facts thead th{font-size:12px;color:#d5deeb}#facts tbody th{color:var(--sun);white-space:nowrap}#facts tbody tr.m th{color:var(--moon)}#facts td:nth-child(2){font-weight:700}#facts td:nth-child(4){white-space:nowrap}#facts:not(.cmp) .c{display:none}
+#facts{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}#facts th,#facts td{text-align:left;font-weight:400;padding:3px 6px 3px 0;vertical-align:top}#facts thead th{font-size:12px;color:#d5deeb}#facts tbody th{color:var(--sun);white-space:nowrap}#facts tbody tr.m th{color:var(--moon)}#facts td:nth-child(2){font-weight:700}#facts td:nth-child(4){white-space:nowrap}#facts button{min-height:36px;margin:1px 0;padding:0 10px;text-align:left;font-weight:700;border-radius:8px}#facts td,#facts tbody th{vertical-align:middle}#facts:not(.cmp) .c{display:none}
 @media(orientation:landscape) and (max-height:500px){#panel{display:flex;gap:12px}#panel>div{flex:1 1 0;min-width:0;max-width:none;margin:0}#panel>#when{flex:0 0 340px}#panel.folded{right:auto;border-radius:0 12px 0 0}}
 .screen{position:fixed;inset:0;overflow:auto;display:grid;align-content:safe center;justify-items:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);background:linear-gradient(#17375e,#3f7fb5 62%,#f0b978 88%,#2d3a33 88%)}
 #where{background:#17375e}
@@ -448,24 +448,25 @@ const span=m=>{m=Math.abs(Math.round(m));const h=Math.floor(m/60);return[h&&h+'h
 const signed=(m,f)=>(m>0?'+':m<0?'−':'')+f(m);
 function facts(today){                             // the Info sheet: the chosen date, with today beside it when they differ
  const b=day(t),a=comparing?day(today):null,mins=d=>d.getHours()*60+d.getMinutes()+d.getSeconds()/60,rows=[];
- const at=(o,n,k,way)=>{const e=o[n],x=e[k];return x?clk(x)+(way?' '+dir(pos(n,x).az):''):e.rise||e.set?'none':e.up?'up all day':'not up'};
- const add=(n,label,v,w,c)=>rows.push([n,label,v,w||'',c||'']);
+ // Rising and setting come from the paths on screen, so the two always agree.
+ const at=(p,k,ref,way)=>{const x=p[k];return x?clock(x,ref)+(way?' '+dir(pos(way,x).az):''):p.polar?p.up?'up all day':'not up':'none'};
+ const add=(n,label,v,w,c,go)=>rows.push([n,go||0,label,v,w||'',c||'']);
  for(const n in bodies){for(const k of['rise','set']){
-   const c=a&&n==='Sun'&&a.Sun[k]&&b.Sun[k]?signed(Math.round(mins(b.Sun[k])-mins(a.Sun[k])),span):'';
-   add(n,n+k,at(b,n,k,true),a&&at(a,n,k),c)}
+   const p=bodies[n].pass,w=a&&ghosts[n].pass,c=a&&n==='Sun'&&w[k]&&p[k]?signed(Math.round(mins(p[k])-mins(w[k])),span):'';
+   add(n,n+k,at(p,k,t,n),a&&at(w,k,today),c,p[k]&&k+ +p[k])}
   if(n==='Sun'){add(n,'Daylight',span(b.light/6e4),a&&span(a.light/6e4),a&&signed(Math.round((b.light-a.light)/6e4),span));
    const h=a&&Math.round(b.high)-Math.round(a.high);add(n,'Highest',Math.round(b.high)+'°',a&&Math.round(a.high)+'°',a&&signed(h,x=>Math.abs(x)+'°'))}
   else{const f=o=>`${o.phase}, ${Math.round(o.lit*100)}%`;add(n,'Phase',f(bodies.Moon),a&&f(ghosts.Moon))}}
  const key=rows.join();if(facts.key===key&&facts.cmp===comparing)return;facts.key=key;facts.cmp=comparing;
  $('facts').className=comparing?'cmp':'';
- $('facts').tBodies[0].replaceChildren(...rows.map(([n,...v])=>{const tr=document.createElement('tr');if(n==='Moon')tr.className='m';
-  v.forEach((x,i)=>{const c=document.createElement(i?'td':'th');c.textContent=x;if(i>1)c.className='c';tr.append(c)});return tr}));
+ $('facts').tBodies[0].replaceChildren(...rows.map(([n,go,...v])=>{const tr=document.createElement('tr');if(n==='Moon')tr.className='m';
+  v.forEach((x,i)=>{const c=document.createElement(i?'td':'th');if(i===1&&go){const l=document.createElement('button');l.textContent=x;l.setAttribute('aria-label',`Show ${v[0]}, ${x}`);l.onclick=()=>jump(n,go);c.append(l)}else c.textContent=x;if(i>1)c.className='c';tr.append(c)});return tr}));
  const q=season(t,loc.lat);
- put('notes',`${seasonName(q)}, day ${q.day} of ${q.of}.`+(a&&a.tz!==b.tz?' Clock times include the daylight saving change.':''))}
+ put('notes',`Tap a time to go to it. Times are for the pass on screen, which is the next one when the sun or moon is down. ${seasonName(q)}, day ${q.day} of ${q.of}.`+(a&&a.tz!==b.tz?' Clock times include the daylight saving change.':''))}
 const tf=new Intl.DateTimeFormat([],{hour:'numeric',minute:'2-digit'}),df=new Intl.DateTimeFormat([],{weekday:'short',day:'numeric',month:'short',year:'numeric'}),short=new Intl.DateTimeFormat([],{day:'numeric',month:'short',year:'numeric'}),clk=d=>tf.format(d);
 const put=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
 const hr=d=>d.toLocaleTimeString([],{hour:'numeric'}).replace(/\s/g,' ');
-const clock=d=>clk(d)+(d.toDateString()===t.toDateString()?'':' '+d.toLocaleDateString([],{weekday:'short'}));
+const clock=(d,ref=t)=>clk(d)+(d.toDateString()===ref.toDateString()?'':' '+d.toLocaleDateString([],{weekday:'short'}));
 function text(today){
  if(!$('infoS').hidden){facts(today);put('hDate',short.format(t))}
  if(goal==null)$('time').value=t.getHours()*60+t.getMinutes();
@@ -476,6 +477,11 @@ function text(today){
  $('now').setAttribute('aria-pressed',live);
  put('exact','Exact direction, for checking against another app. '+Object.keys(bodies).map(n=>{const q=bodies[n].now;return`${n}: ${q.az.toFixed(1)}° from true north (${((q.az-decl+360)%360).toFixed(1)}° on a magnetic compass), ${q.alt.toFixed(1)}° high.`}).join(' '));
  put('info',`${loc.name}: ${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)}${loc.acc?`, accurate to about ${loc.acc<1000?Math.round(loc.acc)+' m':Math.round(loc.acc/1000)+' km'}`:''}. Times are in this phone's time zone. Compass correction to true north: ${Math.abs(decl).toFixed(1)}° ${decl<0?'west':'east'}. Hills and buildings will hide the sun and moon later than the listed rise and earlier than the listed set.`)}
+// Go to a rising or setting, just inside the pass so that its path stays on screen. go is 'rise' or 'set' followed by the time.
+function jump(n,go){
+ const[,k,x]=/^(rise|set)(\d+)$/.exec(go);
+ play(false);goal=null;live=false;t=new Date(+x+(k==='rise'?1e3:-1e3));anchor=t.getDate();sheet();refresh();
+ if(!R){view.az=bodies[n].now.az;view.alt=15}}
 function dayTrack(){                               // the time slider's track is gold while the sun is up
  const{rise,set,up}=day(t).Sun,key=[+rise,+set,up].join();if(dayTrack.key===key)return;dayTrack.key=key;
  const pc=d=>(d.getHours()*60+d.getMinutes())/14.4+'%',N='#3d4f7c',D='#ffc93c';
@@ -639,7 +645,7 @@ function drawGhosts(){                             // today's paths, dashed, wit
    const c=proj(bodies[n].now.az,bodies[n].now.alt);if(!(whole&&b.now.alt<4)&&(!c||Math.hypot(c[0]-q[0],c[1]-q[1])>64))label('Today',q[0],q[1]+20,b.color,13)}
   g.globalAlpha=1}}
 function draw(){
- smooth();F=focal();g.clearRect(0,0,W,Ht);if(whole)layout();
+ smooth();F=focal();taps=[];g.clearRect(0,0,W,Ht);if(whole)layout();
  if(mode==='comp'){const sky=skyAt(bodies.Sun.now.alt),gr=g.createLinearGradient(0,0,0,Ht);gr.addColorStop(0,sky[0]);gr.addColorStop(1,sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,Ht);g.fillStyle='#0c162699';g.fillRect(0,0,W,Ht);return}
  const hz=[];if(!whole)for(let a=0;a<=360;a+=3)hz.push({az:a,alt:0});
  if(!camOn||whole){const sky=skyAt(bodies.Sun.now.alt);
@@ -656,7 +662,7 @@ function draw(){
   for(const h of b.hours){const q=proj(h.az,h.alt);if(!q)continue;g.beginPath();g.arc(...q,whole?3.5:5,0,7);g.fillStyle=b.color;g.strokeStyle='#000a';g.lineWidth=2;g.stroke();g.fill();
    if(!whole)label(h.label,q[0],q[1]+(n==='Sun'?-17:18),b.color,14)}
   for(const k of['rise','set'])if(b.pass[k]){const e=b.ends?.[k]?.t===+b.pass[k]?b.ends[k]:((b.ends??={})[k]={t:+b.pass[k],...pos(n,b.pass[k])});
-   const q=proj(e.az,0);if(q){g.beginPath();g.arc(...q,7,0,7);g.fillStyle='#0c1626';g.fill();g.strokeStyle=b.color;g.lineWidth=3;g.stroke();label(`${n}${k} ${clock(b.pass[k])}`,q[0],q[1]+(n==='Sun'?40:62),b.color,15)}}}
+   const q=proj(e.az,0);if(q){g.beginPath();g.arc(...q,7,0,7);g.fillStyle='#0c1626';g.fill();g.strokeStyle=b.color;g.lineWidth=3;g.stroke();const y=q[1]+(n==='Sun'?40:62);label(`${n}${k} ${clock(b.pass[k])}`,q[0],y,b.color,15);taps.push([q[0],y,n,k+ +b.pass[k]])}}}
  if(whole){const{at}=hourSpots();for(const n in bodies)for(const h of bodies[n].hours){const o=at.get(h);if(o)label(h.label.replace(/\s/g,''),o.x,o.y,bodies[n].color,11)}}
  const s=bodies.Sun,m=bodies.Moon,qs=proj(s.now.az,s.now.alt),qm=proj(m.now.az,m.now.alt);
  if(qs){const f=s.now.alt<-.9;g.globalAlpha=f?.45:1;g.beginPath();g.arc(...qs,20,0,7);g.fillStyle='#ffc93c59';g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.beginPath();g.arc(...qs,6,0,7);g.fillStyle=s.color;g.fill();if(!whole||!f)label('Sun '+Math.round(s.now.alt)+'° high',qs[0],qs[1]+(whole&&s.now.alt<16?-32:34),s.color,15);g.globalAlpha=1}
@@ -769,11 +775,13 @@ $('look').onclick=$('whole').onclick=()=>setMode('whole');
 $('compGo').onclick=$('compB').onclick=()=>setMode('comp');
 $('play').onclick=()=>play(!playing);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&camOn){video.play().catch(()=>{});stayAwake()}});
-let drag=null;
-cv.onpointerdown=e=>{if(Object.values(SHEETS).some(k=>!$(k).hidden))return sheet();if(matching&&R)return matchTap(e.clientX,e.clientY);drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+let drag=null,tap=null,taps=[];                 // taps: where the rising and setting times are drawn
+cv.onpointerdown=e=>{if(Object.values(SHEETS).some(k=>!$(k).hidden))return sheet();if(matching&&R)return matchTap(e.clientX,e.clientY);drag=tap=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!drag||mode!=='cam')return;const dx=(e.clientX-drag[0])/F/RAD,dy=(e.clientY-drag[1])/F/RAD;drag=[e.clientX,e.clientY];
  if(R){if(aligning)trim=norm(trim-dx)}else{view.az=(view.az-dx+360)%360;view.alt=Math.max(-40,Math.min(85,view.alt+dy))}};
-cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onpointercancel=()=>drag=null;
+cv.onpointerup=e=>{const p=drag&&tap;drag=null;if(!p||aligning||Math.hypot(e.clientX-p[0],e.clientY-p[1])>8)return;
+ const at=q=>whole?Math.max(80,Math.min(W-80,q[0])):q[0],hit=taps.filter(q=>Math.abs(at(q)-p[0])<80&&Math.abs(q[1]-p[1])<16).sort((a,b)=>Math.abs(a[1]-p[1])-Math.abs(b[1]-p[1])||Math.abs(at(a)-p[0])-Math.abs(at(b)-p[0]))[0];if(hit)jump(hit[2],hit[3])};
 $('time').oninput=e=>{play(false);live=false;goal=+e.target.value};
 $('date').onchange=e=>{const[y,m,d]=e.target.value.split('-').map(Number);if(!y||y<1900||y>2200)return;live=false;t=new Date(t);t.setFullYear(y,m-1,d);anchor=d;dirty=true};
 // The month slider counts from this month and keeps the day chosen in the date box: the 31st becomes the 28th in February, then the 31st again.
