@@ -12,13 +12,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 button[aria-pressed=true]{background:var(--sun);color:#221a00}
 #cam,#sky{position:fixed;inset:0;width:100%;height:100%}
 #cam{object-fit:cover}#sky{touch-action:none}
-#msg{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:12px;right:12px;text-align:center;pointer-events:none}
+#msg{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:64px;right:64px;text-align:center;pointer-events:none}
 #msg span{display:inline-block;background:var(--panel);padding:5px 12px;border-radius:10px;font-size:14px}
 /* The camera fills the screen. The bar at the top and the dock at the bottom keep their size; sheets open over the view. */
 #top{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:6px;right:6px;display:flex;gap:4px;max-width:680px;margin-inline:auto}
 #top button{flex:none;min-width:52px;height:48px;padding:0 4px;background:#0c1626b8;display:grid;place-content:center;justify-items:center;gap:1px;font-size:11px;line-height:1.2}
 #top button[aria-pressed=true],#top button[aria-expanded=true]{background:var(--sun)}#top button[aria-expanded=true]{color:#221a00}
-#top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#top svg,#home svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#home{position:fixed;top:calc(env(safe-area-inset-top) + 60px);left:max(6px,50% - 340px);width:52px;height:48px;padding:0;background:#0c1626b8;display:grid;place-content:center;justify-items:center;gap:1px;font-size:11px;line-height:1.2}
 #season{flex:1;min-width:0;height:48px;border-radius:10px;background:#0c1626b8;padding:5px 6px;display:grid;align-content:center;gap:5px;font-size:12px;white-space:nowrap;overflow:hidden}
 #sBar{height:5px;border-radius:3px;position:relative;margin:0 3px}#sDot{position:absolute;top:-3px;width:5px;height:11px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #0c1626}
 #panel{position:fixed;left:0;right:0;bottom:0;background:#0c1626cc;padding:2px 10px calc(env(safe-area-inset-bottom) + 4px)}
@@ -69,6 +70,7 @@ h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
  <button id="align" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><span>Align</span></button>
  <button id="opt" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</button>
 </nav>
+<button id="home" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
 <section id="infoS" class="sheet" hidden aria-label="Times and place">
  <div id="shownAt"><span id="placeP"></span><button id="changeP">Change place</button></div>
  <table id="facts"><thead><tr><th></th><th id="hDate"></th><th class="c">Today</th><th class="c">Change</th></tr></thead><tbody></tbody></table>
@@ -679,8 +681,17 @@ function loop(now=performance.now()){
  else if(isIOS&&!whole&&Date.now()-flatAt<4000&&compassErr>15)say(`Compass may be ${Math.round(compassErr)}° out. Wave the phone in a figure 8`,3);
  else if(isIOS&&!whole&&Date.now()-flatAt>18e4&&Date.now()-nagged>18e4){nagged=Date.now();say('Hold your phone flat for a moment to refresh the compass',6)}
  else if(Date.now()>msgEnd)$('msg').hidden=true;
- requestAnimationFrame(loop)}
-function begin(){$('start').hidden=true;$('panel').hidden=$('top').hidden=false;if(!running){running=true;size();loop()}}
+ raf=requestAnimationFrame(loop)}
+function begin(){$('start').hidden=true;$('panel').hidden=$('top').hidden=$('home').hidden=false;if(!running){running=true;history.pushState(null,'');size();frame=performance.now();loop()}}
+// Back to the opening screen, from the Home button or the phone's own Back, with the camera off.
+let raf=0,wake=null;
+const stayAwake=async()=>{try{wake=await navigator.wakeLock?.request('screen');if(!camOn)wake?.release()}catch{}};
+function stopCam(){video.srcObject?.getTracks().forEach(k=>k.stop());video.srcObject=null;video.hidden=true;camOn=false;wake?.release().catch(()=>{});wake=null}
+function home(){
+ if(!running)return;running=false;cancelAnimationFrame(raf);
+ if(aligning)$('align').click();matching=drag=null;wantCam=false;play(false);goal=null;sheet();setWhole(false);stopCam();
+ $('panel').hidden=$('top').hidden=$('home').hidden=$('msg').hidden=$('where').hidden=true;$('start').hidden=false}
+addEventListener('popstate',home);$('home').onclick=()=>history.back();
 // Phones have several rear lenses and browsers don't say how wide each one is. Android numbers them, and 0 is the main one.
 let lenses=[],lensId='';
 const lensKey=()=>'fov-'+(lenses.find(d=>d.deviceId===lensId)?.label||'main');
@@ -731,7 +742,7 @@ async function sensors(){
  if(ok){addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri)}
  sensed=Date.now();setTimeout(()=>{if(!R)onOri.rel=true},1500)}
 let wantCam=false;                               // opened at the compass, so the camera starts when its view is first shown
-async function camera(){wantCam=false;await startCam();try{await navigator.wakeLock?.request('screen')}catch{}}
+async function camera(){wantCam=false;await startCam();running?await stayAwake():stopCam()}
 $('go').onclick=async()=>{
  await sensors();begin();await camera();
  setTimeout(()=>{if(!R)say('No motion sensors here. Drag to look around.',6);else if(!isIOS&&!magnetic)say('No compass found. Tap Align to set the direction.',7)},3000)};
@@ -741,7 +752,7 @@ $('whole').onclick=()=>setWhole(!whole);
 $('look').onclick=()=>{setWhole(true);begin()};
 $('compGo').onclick=()=>{sensors();wantCam=true;setWhole(true);begin();sheet('compB')};
 $('play').onclick=()=>play(!playing);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&camOn){video.play().catch(()=>{});navigator.wakeLock?.request('screen').catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&camOn){video.play().catch(()=>{});stayAwake()}});
 let drag=null;
 cv.onpointerdown=e=>{if(Object.values(SHEETS).some(k=>!$(k).hidden))return sheet();if(matching&&R)return matchTap(e.clientX,e.clientY);drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!drag||whole)return;const dx=(e.clientX-drag[0])/F/RAD,dy=(e.clientY-drag[1])/F/RAD;drag=[e.clientX,e.clientY];
