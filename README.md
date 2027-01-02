@@ -16,9 +16,9 @@ Place search uses the free [Open-Meteo](https://open-meteo.com) geocoding servic
 
 ## The screen
 
-The camera fills the screen. The buttons at the top open **Info** (rising, setting, daylight and moon phase) and **Settings** over the view; tap the view to close them. The arrow in the bottom bar hides the sliders.
+The camera fills the screen. The buttons at the top open **Info** (rising, setting, daylight and moon phase), **Compass** and **Settings** over the view; tap the view to close them. The arrow in the bottom bar hides the sliders.
 
-**Info > Compass** shows which way the phone points, from true north and as a magnetic compass reads it, with dots for the sun and moon. Hold the phone flat or upright. It uses the same direction as the camera view, so **Align** corrects both.
+**Compass**, on the opening screen and at the top of the view, shows which way the phone points, from true north and as a magnetic compass reads it, with dots for the sun and moon. Hold the phone flat or upright. It uses the same direction as the camera view, so **Align** corrects both.
 
 ## Move through time
 
