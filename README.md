@@ -36,12 +36,14 @@ There are three views, on the opening screen and at the top of every view. The o
 
 ## Line it up
 
-- **Align:** drag until the marker sits on the real sun or moon, to correct compass error.
-- **iPhone:** hold the phone flat for a moment at the start to set the compass. Do it again every few minutes, because the direction slowly drifts.
-- **Settings > Match zoom:** if the overlay moves faster or slower than the scene, tap a distant object, turn the phone, and tap it again.
-- **Settings > Switch lens:** changes rear camera. The app starts on the main one where the phone identifies it.
+**Align** is a button in the camera and compass views. It has two steps, each with a **Reset**:
 
-**Settings** also lists the exact direction and height of the sun and moon, for checking against another app.
+1. **Direction:** drag until the marker sits on the real sun or moon, to correct compass error.
+2. **Zoom:** if the overlay moves faster or slower than the scene, use **Match zoom**: tap a distant object, turn the phone, and tap it again. **Switch lens** changes rear camera. The app starts on the main one where the phone identifies it.
+
+**iPhone:** hold the phone flat for a moment at the start to set the compass. Do it again every few minutes, because the direction slowly drifts.
+
+**Settings** lists the exact direction and height of the sun and moon, for checking against another app.
 
 Times assume a flat horizon. Never look straight at the sun: watch the screen.
 

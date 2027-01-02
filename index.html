@@ -19,7 +19,7 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 #views{display:flex;border-radius:10px;background:#0c1626b8}#top #views button{background:none}
 #top button,#sub button{flex:none;min-width:52px;height:48px;padding:0 4px;background:#0c1626b8;display:grid;place-content:center;justify-items:center;gap:1px;font-size:11px;line-height:1.2}
 /* Gold marks the view you are in. An open sheet is outlined instead. */
-#top #views button[aria-pressed=true],#sub button[aria-pressed=true]{background:var(--sun)}#top button[aria-expanded=true]{background:#2c3c55;box-shadow:inset 0 0 0 2px #fff}
+#top #views button[aria-pressed=true]{background:var(--sun)}#top button[aria-expanded=true],#sub button[aria-expanded=true]{background:#2c3c55;box-shadow:inset 0 0 0 2px #fff}
 #top svg,#sub svg,.screen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #season{width:52px;height:48px;border-radius:10px;background:#0c1626b8;padding:5px 6px;display:grid;align-content:center;gap:5px;font-size:11px;line-height:1.1;text-align:center;overflow:hidden}
 #sBar{height:5px;border-radius:3px;position:relative;margin:0 3px}#sDot{position:absolute;top:-3px;width:5px;height:11px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #0c1626}
@@ -38,6 +38,7 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 #time::-moz-range-thumb,#month::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #0c1626;box-shadow:0 0 0 1px #fff}
 .sheet{position:fixed;left:8px;right:8px;bottom:calc(var(--dock,140px) + 8px);max-width:480px;margin-inline:auto;max-height:calc(100% - var(--dock,140px) - 78px - env(safe-area-inset-top));overflow:auto;background:#0c1626f2;border-radius:14px;padding:10px 12px;display:grid;gap:8px;font-size:14px}
 .sheet p{margin:0;font-size:13px;color:#d5deeb}.sheet label{display:grid;gap:2px}.sheet label.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:22px;height:22px;flex:none}
+#fit1,#fit2{display:grid;gap:8px}.row{display:flex;gap:8px}.row button{flex:1;padding:0 6px}.row .done{background:var(--sun);color:#221a00;font-weight:700}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #shownAt{display:flex;gap:8px;align-items:center;justify-content:space-between}#shownAt button{flex:none;min-height:40px}
 #compS{position:fixed;inset:calc(env(safe-area-inset-top) + 112px) 12px calc(var(--dock,140px) + 10px);display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -76,7 +77,7 @@ h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
 </nav>
 <div id="sub" hidden>
  <div id="season" role="img"><span><b id="sName"></b></span><div id="sBar"><i id="sDot"></i></div></div>
- <button id="align" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><span>Align</span></button>
+ <button id="align" aria-expanded="false" aria-controls="fitS"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><span>Align</span></button>
 </div>
 <section id="compS" hidden aria-label="Compass"><div>
  <svg id="dial" viewBox="-80 -80 160 160" aria-hidden="true"><circle r="74" fill="#17375e" stroke="#ffffff59" stroke-width="2"/><g id="rose"></g><path d="M0-38l8 15h-16z" fill="#ffc93c"/><path d="M0-24V34" stroke="#ffc93c" stroke-width="3" stroke-linecap="round"/></svg>
@@ -87,11 +88,19 @@ h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
  <table id="facts"><thead><tr><th></th><th id="hDate"></th><th class="c">Today</th><th class="c">Change</th></tr></thead><tbody></tbody></table>
  <p id="notes"></p>
 </section>
+<section id="fitS" class="sheet" hidden aria-label="Align">
+ <div id="fit1"><b>1 of 2: Direction</b>
+  <p>Drag the view sideways until the marker sits on the real sun or moon.</p>
+  <p id="trimP"></p>
+  <div class="row"><button id="trim0">Reset</button><button id="fitNext">Next: zoom</button><button class="done">Done</button></div></div>
+ <div id="fit2" hidden><b>2 of 2: Zoom</b>
+  <p>If the overlay slides faster or slower than the scene as you turn, use Match zoom or the slider. It is remembered for each lens.</p>
+  <div class="two" id="lensRow" hidden><button id="match">Match zoom</button><button id="lens">Switch lens</button></div>
+  <p id="lensP" hidden></p>
+  <label><span>Camera field of view: <span id="fovv"></span>°</span><input id="fov" type="range" min="35" max="125"></label>
+  <div class="row"><button id="fov0">Reset</button><button id="fitBack">Back</button><button class="done">Done</button></div></div>
+</section>
 <section id="more" class="sheet" hidden aria-label="Settings">
- <div class="two" id="lensRow" hidden><button id="lens">Switch lens</button><button id="match">Match zoom</button></div>
- <p id="lensP" hidden></p>
- <label><span>Camera field of view: <span id="fovv"></span>°</span><input id="fov" type="range" min="35" max="125"></label>
- <p>If the overlay slides faster or slower than the scene as you turn, tap Match zoom or adjust this. It is remembered for each lens.</p>
  <label class="tick"><input id="cmp" type="checkbox">Compare with today when another date is chosen</label>
  <p id="exact"></p>
  <p id="info"></p>
@@ -690,7 +699,6 @@ function loop(now=performance.now()){
  if(live&&Date.now()-last>5000){t=new Date();last=Date.now();refresh()}else if(dirty){dirty=false;refresh()}
  draw();if(mode==='comp')compassUi();
  if(matching&&mode==='cam'){if(Date.now()>msgEnd)say(matching.length?'Now turn until it is near the edge of the screen, and tap it again':'Tap something far away, near one side of the screen',.2)}
- else if(aligning)say('Drag sideways until the marker sits on the real sun or moon',1);
  else if(isIOS&&!flatSeen&&mode==='cam')say('Hold your phone flat for a moment to set the compass',1);
  else if(isIOS&&mode==='cam'&&Date.now()-flatAt<4000&&compassErr>15)say(`Compass may be ${Math.round(compassErr)}° out. Wave the phone in a figure 8`,3);
  else if(isIOS&&mode==='cam'&&Date.now()-flatAt>18e4&&Date.now()-nagged>18e4){nagged=Date.now();say('Hold your phone flat for a moment to refresh the compass',6)}
@@ -703,7 +711,7 @@ const stayAwake=async()=>{try{wake=await navigator.wakeLock?.request('screen');i
 function stopCam(){video.srcObject?.getTracks().forEach(k=>k.stop());video.srcObject=null;video.hidden=true;camOn=false;wake?.release().catch(()=>{});wake=null}
 function home(){
  if(!running)return;running=false;cancelAnimationFrame(raf);
- if(aligning)$('align').click();matching=drag=null;play(false);goal=null;sheet();stopCam();
+ matching=drag=null;backTo=null;play(false);goal=null;sheet();stopCam();
  $('panel').hidden=$('top').hidden=$('sub').hidden=$('compS').hidden=$('msg').hidden=$('where').hidden=true;$('start').hidden=false}
 addEventListener('popstate',home);$('home').onclick=()=>history.back();
 // Phones have several rear lenses and browsers don't say how wide each one is. Android numbers them, and 0 is the main one.
@@ -715,9 +723,10 @@ async function openCam(id){
  video.srcObject=s;video.hidden=false;await video.play();camOn=true;
  const k=s.getVideoTracks()[0],z=k.getCapabilities?.().zoom;lensId=k.getSettings().deviceId||id||'';
  if(z&&z.min<=1&&z.max>=1&&k.getSettings().zoom!==1)await k.applyConstraints({advanced:[{zoom:1}]}).catch(()=>{})}
+const onMain=()=>{const l=lenses.find(d=>d.deviceId===lensId);return!l||mainLens(l)||!lenses.some(mainLens)},usualFov=()=>onMain()?65:100;
 function lensUi(){
- const i=lenses.findIndex(d=>d.deviceId===lensId),main=i<0||mainLens(lenses[i])||!lenses.some(mainLens);
- setFov(store.get(lensKey())||(main?65:100),false);
+ const i=lenses.findIndex(d=>d.deviceId===lensId),main=onMain();
+ setFov(store.get(lensKey())||usualFov(),false);
  $('lensRow').hidden=!camOn;$('lens').hidden=lenses.length<2;$('lensP').hidden=lenses.length<2;
  put('lensP',`Using rear lens ${i+1} of ${lenses.length}${lenses.some(mainLens)?main?', the main camera':', not the main camera':''}. The overlay fits best on the main camera.`)}
 const mainLens=d=>/\b0, facing back/i.test(d.label)||/^back camera$/i.test(d.label);
@@ -743,11 +752,11 @@ function matchTap(x,y){
  const o=(screen.orientation?.angle??window.orientation??0)*RAD,p={x,y,R:R.map(q=>[...q]),c:Math.cos(o),s:Math.sin(o)};
  if(!matching.length){matching.push(p);return}
  const q=matching[0];if(Math.hypot(x-q.x,y-q.y)<Math.min(W,Ht)*.25){say('Turn further, so it moves well across the screen, then tap it again',4);return}
- matching=null;let best=0,low=9;
+ matching=null;fit(2);let best=0,low=9;
  for(let f=35;f<=125;f+=.25){const u=ray(q,f),v=ray(p,f),e=Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]);if(e<low){low=e;best=f}}
- if(low>.05||best<=35||best>=125)return say('That did not match up. Tap Match zoom to try again with something far away.',6);
+ if(low>.05||best<=35||best>=125)return say('That did not match up. Try Match zoom again with something far away.',6);
  setFov(best);say(`Matched. This lens sees about ${Math.round(best)}°.`,5)}
-$('match').onclick=()=>{if(!R)return say('This needs the motion sensors.');setMode('cam');aligning=false;$('align').setAttribute('aria-pressed',false);$('align').lastChild.textContent='Align';matching=matching?null:[];if(matching)sheet()};
+$('match').onclick=()=>{if(!R)return say('This needs the motion sensors.');matching=[];sheet()};
 let sensed=0;                                    // when the motion sensors were last asked for
 async function sensors(){
  const O=window.DeviceOrientationEvent;let ok=!!O;sensed=Date.now();
@@ -760,10 +769,9 @@ async function camera(){if(opening)return;opening=true;try{await startCam()}fina
 /* ---------- the three views: camera, whole sky and compass ---------- */
 let mode='cam';
 async function setMode(m){
- const fresh=m!==mode||!running;mode=m;whole=m==='whole';begin();sheet();
+ const fresh=m!==mode||!running;mode=m;whole=m==='whole';matching=backTo=null;begin();sheet();
  for(const[id,k]of[['camB','cam'],['whole','whole'],['compB','comp']])$(id).setAttribute('aria-pressed',k===m);
  $('compS').hidden=m!=='comp';$('align').hidden=whole;
- if(m!=='cam'){matching=null;if(aligning)$('align').click()}
  if(whole)return;
  if(m==='cam'&&!R){const b=bodies.Sun.now.alt<0&&bodies.Moon.now.alt>0?bodies.Moon:bodies.Sun;view.az=b.now.az;view.alt=Math.max(10,Math.min(60,b.now.alt-5))}
  if(!R)await sensors();                          // asked for first, because an iPhone allows it only straight after a tap
@@ -776,12 +784,12 @@ $('compGo').onclick=$('compB').onclick=()=>setMode('comp');
 $('play').onclick=()=>play(!playing);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&camOn){video.play().catch(()=>{});stayAwake()}});
 let drag=null,tap=null,taps=[];                 // taps: where the rising and setting times are drawn
-cv.onpointerdown=e=>{if(Object.values(SHEETS).some(k=>!$(k).hidden))return sheet();if(matching&&R)return matchTap(e.clientX,e.clientY);drag=tap=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointerdown=e=>{if(Object.values(SHEETS).some(k=>k!=='fitS'&&!$(k).hidden))return sheet();if(matching&&R)return matchTap(e.clientX,e.clientY);drag=tap=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!drag||mode!=='cam')return;const dx=(e.clientX-drag[0])/F/RAD,dy=(e.clientY-drag[1])/F/RAD;drag=[e.clientX,e.clientY];
- if(R){if(aligning)trim=norm(trim-dx)}else{view.az=(view.az-dx+360)%360;view.alt=Math.max(-40,Math.min(85,view.alt+dy))}};
+ if(R){if(aligning){trim=norm(trim-dx);trimUi()}}else{view.az=(view.az-dx+360)%360;view.alt=Math.max(-40,Math.min(85,view.alt+dy))}};
 cv.onpointercancel=()=>drag=null;
 cv.onpointerup=e=>{const p=drag&&tap;drag=null;if(!p||aligning||Math.hypot(e.clientX-p[0],e.clientY-p[1])>8)return;
- const at=q=>whole?Math.max(80,Math.min(W-80,q[0])):q[0],hit=taps.filter(q=>Math.abs(at(q)-p[0])<80&&Math.abs(q[1]-p[1])<16).sort((a,b)=>Math.abs(a[1]-p[1])-Math.abs(b[1]-p[1])||Math.abs(at(a)-p[0])-Math.abs(at(b)-p[0]))[0];if(hit)jump(hit[2],hit[3])};
+ const at=q=>whole?Math.max(80,Math.min(W-80,q[0])):q[0],hit=!$('fitS').hidden?null:taps.filter(q=>Math.abs(at(q)-p[0])<80&&Math.abs(q[1]-p[1])<16).sort((a,b)=>Math.abs(a[1]-p[1])-Math.abs(b[1]-p[1])||Math.abs(at(a)-p[0])-Math.abs(at(b)-p[0]))[0];if(hit)jump(hit[2],hit[3])};
 $('time').oninput=e=>{play(false);live=false;goal=+e.target.value};
 $('date').onchange=e=>{const[y,m,d]=e.target.value.split('-').map(Number);if(!y||y<1900||y>2200)return;live=false;t=new Date(t);t.setFullYear(y,m-1,d);anchor=d;dirty=true};
 // The month slider counts from this month and keeps the day chosen in the date box: the 31st becomes the 28th in February, then the 31st again.
@@ -812,9 +820,21 @@ $('month').oninput=e=>toMonth(+e.target.value);
 $('prev').onclick=()=>toMonth(monthsAway()-1);$('next').onclick=()=>toMonth(monthsAway()+1);
 $('now').onclick=()=>{anchor=null;play(false);goal=null;live=true;last=0};
 $('cmp').checked=store.get('cmp')!==false;$('cmp').onchange=e=>{store.set('cmp',e.target.checked);dirty=true};
-$('align').onclick=()=>{if(!R)return say('Align works once the motion sensors are on.');aligning=!aligning;if(aligning&&mode!=='cam')setMode('cam');$('align').setAttribute('aria-pressed',aligning);$('align').lastChild.textContent=aligning?'Done':'Align';if(aligning)sheet()};
-const SHEETS={infoB:'infoS',opt:'more'};
-function sheet(b){for(const k in SHEETS){const open=k===b&&$(SHEETS[k]).hidden;$(SHEETS[k]).hidden=!open;$(k).setAttribute('aria-expanded',open)}dirty=true}
+/* ---------- Align: direction first, then zoom, over the camera view ---------- */
+let backTo=null;                                 // the view Align was opened from, to return to when done
+function fit(step){if($('fitS').hidden)sheet('align');$('fit1').hidden=step!==1;$('fit2').hidden=step!==2;aligning=step===1;trimUi()}
+function trimUi(){const d=Math.round(-trim*10)/10;put('trimP',d?`Moved ${Math.abs(d)}° ${d>0?'right':'left'}.`:'Not moved.');$('trim0').disabled=!d}
+function fitDone(){const b=backTo;backTo=null;sheet();if(b)setMode(b)}
+$('align').onclick=()=>{
+ if(!$('fitS').hidden)return fitDone();
+ if(!R)return say('Align works once the motion sensors are on.');
+ if(matching){matching=null;return fit(2)}
+ const from=mode;if(from!=='cam')setMode('cam');backTo=from==='cam'?null:from;fit(1)};
+$('fitNext').onclick=()=>fit(2);$('fitBack').onclick=()=>fit(1);
+for(const b of document.querySelectorAll('.done'))b.onclick=fitDone;
+$('trim0').onclick=()=>{trim=0;trimUi()};$('fov0').onclick=()=>setFov(usualFov());
+const SHEETS={infoB:'infoS',opt:'more',align:'fitS'};
+function sheet(b){for(const k in SHEETS){const open=k===b&&$(SHEETS[k]).hidden;$(SHEETS[k]).hidden=!open;$(k).setAttribute('aria-expanded',open)}aligning=false;dirty=true}
 $('infoB').onclick=()=>sheet('infoB');$('opt').onclick=()=>sheet('opt');
 $('fold').onclick=()=>{const f=$('panel').classList.toggle('folded');$('fold').setAttribute('aria-expanded',!f);$('fold').setAttribute('aria-label',f?'Show sliders':'Hide sliders')};
 $('date').onclick=e=>{try{e.target.showPicker()}catch{}};
