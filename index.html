@@ -15,12 +15,13 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 #msg{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:64px;right:64px;text-align:center;pointer-events:none}
 #msg span{display:inline-block;background:var(--panel);padding:5px 12px;border-radius:10px;font-size:14px}
 /* The camera fills the screen. The bar at the top and the dock at the bottom keep their size; sheets open over the view. */
-#top{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:6px;right:6px;display:flex;gap:4px;max-width:680px;margin-inline:auto}
-#top button{flex:none;min-width:52px;height:48px;padding:0 4px;background:#0c1626b8;display:grid;place-content:center;justify-items:center;gap:1px;font-size:11px;line-height:1.2}
-#top button[aria-pressed=true],#top button[aria-expanded=true]{background:var(--sun)}#top button[aria-expanded=true]{color:#221a00}
-#top svg,#home svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#home{position:fixed;top:calc(env(safe-area-inset-top) + 60px);left:max(6px,50% - 340px);width:52px;height:48px;padding:0;background:#0c1626b8;display:grid;place-content:center;justify-items:center;gap:1px;font-size:11px;line-height:1.2}
-#season{flex:1;min-width:0;height:48px;border-radius:10px;background:#0c1626b8;padding:5px 6px;display:grid;align-content:center;gap:5px;font-size:12px;white-space:nowrap;overflow:hidden}
+#top,#sub{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:6px;right:6px;display:flex;justify-content:space-between;gap:4px;max-width:680px;margin-inline:auto}#sub{top:calc(env(safe-area-inset-top) + 60px);pointer-events:none}#align{pointer-events:auto}
+#views{display:flex;border-radius:10px;background:#0c1626b8}#top #views button{background:none}
+#top button,#sub button{flex:none;min-width:52px;height:48px;padding:0 4px;background:#0c1626b8;display:grid;place-content:center;justify-items:center;gap:1px;font-size:11px;line-height:1.2}
+/* Gold marks the view you are in. An open sheet is outlined instead. */
+#top #views button[aria-pressed=true],#sub button[aria-pressed=true]{background:var(--sun)}#top button[aria-expanded=true]{background:#2c3c55;box-shadow:inset 0 0 0 2px #fff}
+#top svg,#sub svg,.screen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#season{width:52px;height:48px;border-radius:10px;background:#0c1626b8;padding:5px 6px;display:grid;align-content:center;gap:5px;font-size:11px;line-height:1.1;text-align:center;overflow:hidden}
 #sBar{height:5px;border-radius:3px;position:relative;margin:0 3px}#sDot{position:absolute;top:-3px;width:5px;height:11px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #0c1626}
 #panel{position:fixed;left:0;right:0;bottom:0;background:#0c1626cc;padding:2px 10px calc(env(safe-area-inset-bottom) + 4px)}
 #panel>div{max-width:680px;margin-inline:auto;display:flex;align-items:center;gap:8px;height:44px}
@@ -39,8 +40,10 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 .sheet p{margin:0;font-size:13px;color:#d5deeb}.sheet label{display:grid;gap:2px}.sheet label.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:22px;height:22px;flex:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #shownAt{display:flex;gap:8px;align-items:center;justify-content:space-between}#shownAt button{flex:none;min-height:40px}
-#compS>div{display:flex;gap:14px;align-items:center}#dial{flex:none;width:min(160px,44%)}#dial.off{opacity:.35}#dial text{font:700 15px system-ui,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}#dial .n{fill:#ff7a6b}
-#compS b{display:block;white-space:nowrap;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}#compS p+p{margin-top:6px}
+#compS{position:fixed;inset:calc(env(safe-area-inset-top) + 112px) 12px calc(var(--dock,140px) + 10px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#compS>div{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}#dial{width:min(320px,82vw,100vh - var(--dock,140px) - 300px);min-width:120px}#dial.off{opacity:.35}#dial text{font:700 15px system-ui,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}#dial .n{fill:#ff7a6b}
+#compS b{display:block;white-space:nowrap;font-size:32px;line-height:1.15;font-variant-numeric:tabular-nums}#compS p{margin:0;max-width:320px;font-size:14px}#compS p+p{margin-top:6px;color:#d5deeb}
+@media(orientation:landscape) and (max-height:500px){#compS{top:calc(env(safe-area-inset-top) + 58px)}#compS>div{flex-direction:row;text-align:left}#dial{width:min(200px,100vh - var(--dock,140px) - 72px)}#compS p{max-width:260px}}
 #facts{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}#facts th,#facts td{text-align:left;font-weight:400;padding:3px 6px 3px 0;vertical-align:top}#facts thead th{font-size:12px;color:#d5deeb}#facts tbody th{color:var(--sun);white-space:nowrap}#facts tbody tr.m th{color:var(--moon)}#facts td:nth-child(2){font-weight:700}#facts td:nth-child(4){white-space:nowrap}#facts:not(.cmp) .c{display:none}
 @media(orientation:landscape) and (max-height:500px){#panel{display:flex;gap:12px}#panel>div{flex:1 1 0;min-width:0;max-width:none;margin:0}#panel>#when{flex:0 0 340px}#panel.folded{right:auto;border-radius:0 12px 0 0}}
 .screen{position:fixed;inset:0;overflow:auto;display:grid;align-content:safe center;justify-items:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);background:linear-gradient(#17375e,#3f7fb5 62%,#f0b978 88%,#2d3a33 88%)}
@@ -54,32 +57,36 @@ button[aria-pressed=true]{background:var(--sun);color:#221a00}
 #change{justify-self:start}
 h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
 #go,#gps{background:var(--sun);color:#221a00;font-weight:700;min-height:54px}
-#look,#compGo{background:#0c1626b0}
-/* On phones the season name takes two lines, to leave room for the buttons. */
-@media(max-width:480px){#top button{padding:0 2px}#season{white-space:normal;line-height:1.1;padding:4px 5px;gap:4px;font-size:11px}#sIcon{display:none}}
-@media(max-width:350px){#top{gap:3px}#top button{min-width:44px;padding:0 2px;font-size:10px}#season{padding:5px 4px;font-size:11px}#panel>div{gap:5px}#pick{padding:0 6px}#pick,#clock{font-size:13px}#panel #now{padding:0 8px}#panel #fold{width:34px}}
+#look,#compGo{background:#0c1626b0;min-height:54px}#go,#look,#compGo{display:flex;align-items:center;justify-content:center;gap:10px}
+@media(max-width:480px){#top button{padding:0 2px}}
+@media(max-width:350px){#top{gap:3px}#top button,#sub button{min-width:44px;padding:0 2px;font-size:10px}#panel>div{gap:5px}#pick{padding:0 6px}#pick,#clock{font-size:13px}#panel #now{padding:0 8px}#panel #fold{width:34px}}
 </style></head><body>
 <video id="cam" playsinline muted autoplay hidden></video>
 <canvas id="sky"></canvas>
 <div id="msg" role="status" hidden><span></span></div>
 <nav id="top" hidden>
- <div id="season" role="img"><span><span id="sIcon"></span> <b id="sName"></b></span><div id="sBar"><i id="sDot"></i></div></div>
+ <button id="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
+ <div id="views" role="group" aria-label="View">
+  <button id="camB" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+  <button id="whole" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 19h20M4 19a8 8 0 0 1 16 0"/><circle cx="12" cy="11" r="2.5" fill="currentColor"/></svg>Whole sky</button>
+  <button id="compB" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>Compass</button>
+ </div>
  <button id="infoB" aria-expanded="false" aria-controls="infoS"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Info</button>
- <button id="compB" aria-expanded="false" aria-controls="compS"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>Compass</button>
- <button id="whole" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 19h20M4 19a8 8 0 0 1 16 0"/><circle cx="12" cy="11" r="2.5" fill="currentColor"/></svg>Whole sky</button>
- <button id="align" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><span>Align</span></button>
  <button id="opt" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</button>
 </nav>
-<button id="home" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
+<div id="sub" hidden>
+ <div id="season" role="img"><span><b id="sName"></b></span><div id="sBar"><i id="sDot"></i></div></div>
+ <button id="align" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><span>Align</span></button>
+</div>
+<section id="compS" hidden aria-label="Compass"><div>
+ <svg id="dial" viewBox="-80 -80 160 160" aria-hidden="true"><circle r="74" fill="#17375e" stroke="#ffffff59" stroke-width="2"/><g id="rose"></g><path d="M0-38l8 15h-16z" fill="#ffc93c"/><path d="M0-24V34" stroke="#ffc93c" stroke-width="3" stroke-linecap="round"/></svg>
+ <div><b id="headB"></b><p id="headP"></p><p id="headN"></p></div>
+</div></section>
 <section id="infoS" class="sheet" hidden aria-label="Times and place">
  <div id="shownAt"><span id="placeP"></span><button id="changeP">Change place</button></div>
  <table id="facts"><thead><tr><th></th><th id="hDate"></th><th class="c">Today</th><th class="c">Change</th></tr></thead><tbody></tbody></table>
  <p id="notes"></p>
 </section>
-<section id="compS" class="sheet" hidden aria-label="Compass"><div>
- <svg id="dial" viewBox="-80 -80 160 160" aria-hidden="true"><circle r="74" fill="#17375e" stroke="#ffffff59" stroke-width="2"/><g id="rose"></g><path d="M0-38l8 15h-16z" fill="#ffc93c"/><path d="M0-24V34" stroke="#ffc93c" stroke-width="3" stroke-linecap="round"/></svg>
- <div><b id="headB"></b><p id="headP"></p><p id="headN"></p></div>
-</div></section>
 <section id="more" class="sheet" hidden aria-label="Settings">
  <div class="two" id="lensRow" hidden><button id="lens">Switch lens</button><button id="match">Match zoom</button></div>
  <p id="lensP" hidden></p>
@@ -99,9 +106,9 @@ h1{margin:0;font-size:36px;line-height:1.08}.screen p{margin:0}
  <p>Hold up your phone to see the paths of the sun and moon, with rising and setting times.</p>
  <p>Place: <b id="placeS"></b></p>
  <button id="change">Change place</button>
- <button id="go">Start camera view</button>
- <button id="compGo">Open compass</button>
- <button id="look">See the whole sky without the camera</button>
+ <button id="go"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+ <button id="look"><svg viewBox="0 0 24 24"><path d="M2 19h20M4 19a8 8 0 0 1 16 0"/><circle cx="12" cy="11" r="2.5" fill="currentColor"/></svg>Whole sky</button>
+ <button id="compGo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>Compass</button>
  <p>Never look straight at the sun. Watch the screen, and don't leave the camera pointed at it for long.</p>
 </div></main>
 <section id="where" class="screen" hidden aria-labelledby="whereH"><div>
@@ -633,6 +640,7 @@ function drawGhosts(){                             // today's paths, dashed, wit
   g.globalAlpha=1}}
 function draw(){
  smooth();F=focal();g.clearRect(0,0,W,Ht);if(whole)layout();
+ if(mode==='comp'){const sky=skyAt(bodies.Sun.now.alt),gr=g.createLinearGradient(0,0,0,Ht);gr.addColorStop(0,sky[0]);gr.addColorStop(1,sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,Ht);g.fillStyle='#0c162699';g.fillRect(0,0,W,Ht);return}
  const hz=[];if(!whole)for(let a=0;a<=360;a+=3)hz.push({az:a,alt:0});
  if(!camOn||whole){const sky=skyAt(bodies.Sun.now.alt);
   const h=whole?[0,chart.y]:proj(R?0:view.az,0),y=whole?chart.y:R?Ht:h?h[1]:view.alt>0?Ht*2:-Ht,gr=g.createLinearGradient(0,whole?0:Math.min(0,y-Ht),0,Math.max(1,y));gr.addColorStop(0,sky[0]);gr.addColorStop(1,sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,Ht);
@@ -674,23 +682,23 @@ function advance(now){
 function loop(now=performance.now()){
  advance(now);
  if(live&&Date.now()-last>5000){t=new Date();last=Date.now();refresh()}else if(dirty){dirty=false;refresh()}
- draw();if(!$('compS').hidden)compassUi();
- if(matching&&!whole){if(Date.now()>msgEnd)say(matching.length?'Now turn until it is near the edge of the screen, and tap it again':'Tap something far away, near one side of the screen',.2)}
+ draw();if(mode==='comp')compassUi();
+ if(matching&&mode==='cam'){if(Date.now()>msgEnd)say(matching.length?'Now turn until it is near the edge of the screen, and tap it again':'Tap something far away, near one side of the screen',.2)}
  else if(aligning)say('Drag sideways until the marker sits on the real sun or moon',1);
- else if(isIOS&&!flatSeen)say('Hold your phone flat for a moment to set the compass',1);
- else if(isIOS&&!whole&&Date.now()-flatAt<4000&&compassErr>15)say(`Compass may be ${Math.round(compassErr)}° out. Wave the phone in a figure 8`,3);
- else if(isIOS&&!whole&&Date.now()-flatAt>18e4&&Date.now()-nagged>18e4){nagged=Date.now();say('Hold your phone flat for a moment to refresh the compass',6)}
+ else if(isIOS&&!flatSeen&&mode==='cam')say('Hold your phone flat for a moment to set the compass',1);
+ else if(isIOS&&mode==='cam'&&Date.now()-flatAt<4000&&compassErr>15)say(`Compass may be ${Math.round(compassErr)}° out. Wave the phone in a figure 8`,3);
+ else if(isIOS&&mode==='cam'&&Date.now()-flatAt>18e4&&Date.now()-nagged>18e4){nagged=Date.now();say('Hold your phone flat for a moment to refresh the compass',6)}
  else if(Date.now()>msgEnd)$('msg').hidden=true;
  raf=requestAnimationFrame(loop)}
-function begin(){$('start').hidden=true;$('panel').hidden=$('top').hidden=$('home').hidden=false;if(!running){running=true;history.pushState(null,'');size();frame=performance.now();loop()}}
+function begin(){$('start').hidden=true;$('panel').hidden=$('top').hidden=$('sub').hidden=false;if(!running){running=true;history.pushState(null,'');size();frame=performance.now();loop()}}
 // Back to the opening screen, from the Home button or the phone's own Back, with the camera off.
 let raf=0,wake=null;
 const stayAwake=async()=>{try{wake=await navigator.wakeLock?.request('screen');if(!camOn)wake?.release()}catch{}};
 function stopCam(){video.srcObject?.getTracks().forEach(k=>k.stop());video.srcObject=null;video.hidden=true;camOn=false;wake?.release().catch(()=>{});wake=null}
 function home(){
  if(!running)return;running=false;cancelAnimationFrame(raf);
- if(aligning)$('align').click();matching=drag=null;wantCam=false;play(false);goal=null;sheet();setWhole(false);stopCam();
- $('panel').hidden=$('top').hidden=$('home').hidden=$('msg').hidden=$('where').hidden=true;$('start').hidden=false}
+ if(aligning)$('align').click();matching=drag=null;play(false);goal=null;sheet();stopCam();
+ $('panel').hidden=$('top').hidden=$('sub').hidden=$('compS').hidden=$('msg').hidden=$('where').hidden=true;$('start').hidden=false}
 addEventListener('popstate',home);$('home').onclick=()=>history.back();
 // Phones have several rear lenses and browsers don't say how wide each one is. Android numbers them, and 0 is the main one.
 let lenses=[],lensId='';
@@ -733,7 +741,7 @@ function matchTap(x,y){
  for(let f=35;f<=125;f+=.25){const u=ray(q,f),v=ray(p,f),e=Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]);if(e<low){low=e;best=f}}
  if(low>.05||best<=35||best>=125)return say('That did not match up. Tap Match zoom to try again with something far away.',6);
  setFov(best);say(`Matched. This lens sees about ${Math.round(best)}°.`,5)}
-$('match').onclick=()=>{if(!R)return say('This needs the motion sensors.');setWhole(false);aligning=false;$('align').setAttribute('aria-pressed',false);$('align').lastChild.textContent='Align';matching=matching?null:[];if(matching)sheet()};
+$('match').onclick=()=>{if(!R)return say('This needs the motion sensors.');setMode('cam');aligning=false;$('align').setAttribute('aria-pressed',false);$('align').lastChild.textContent='Align';matching=matching?null:[];if(matching)sheet()};
 let sensed=0;                                    // when the motion sensors were last asked for
 async function sensors(){
  const O=window.DeviceOrientationEvent;let ok=!!O;sensed=Date.now();
@@ -741,21 +749,29 @@ async function sensors(){
  if(ask)ok=await ask==='granted';
  if(ok){addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri)}
  sensed=Date.now();setTimeout(()=>{if(!R)onOri.rel=true},1500)}
-let wantCam=false;                               // opened at the compass, so the camera starts when its view is first shown
-async function camera(){wantCam=false;await startCam();running?await stayAwake():stopCam()}
-$('go').onclick=async()=>{
- await sensors();begin();await camera();
- setTimeout(()=>{if(!R)say('No motion sensors here. Drag to look around.',6);else if(!isIOS&&!magnetic)say('No compass found. Tap Align to set the direction.',7)},3000)};
-function setWhole(on){whole=on;$('whole').setAttribute('aria-pressed',on);if(!on&&wantCam)camera();
- if(!on&&!R){const b=bodies.Sun.now.alt<0&&bodies.Moon.now.alt>0?bodies.Moon:bodies.Sun;view.az=b.now.az;view.alt=Math.max(10,Math.min(60,b.now.alt-5));say('Drag to look around',2)}}
-$('whole').onclick=()=>setWhole(!whole);
-$('look').onclick=()=>{setWhole(true);begin()};
-$('compGo').onclick=()=>{sensors();wantCam=true;setWhole(true);begin();sheet('compB')};
+let opening=false;
+async function camera(){if(opening)return;opening=true;try{await startCam()}finally{opening=false}running?await stayAwake():stopCam()}
+/* ---------- the three views: camera, whole sky and compass ---------- */
+let mode='cam';
+async function setMode(m){
+ const fresh=m!==mode||!running;mode=m;whole=m==='whole';begin();sheet();
+ for(const[id,k]of[['camB','cam'],['whole','whole'],['compB','comp']])$(id).setAttribute('aria-pressed',k===m);
+ $('compS').hidden=m!=='comp';$('align').hidden=whole;
+ if(m!=='cam'){matching=null;if(aligning)$('align').click()}
+ if(whole)return;
+ if(m==='cam'&&!R){const b=bodies.Sun.now.alt<0&&bodies.Moon.now.alt>0?bodies.Moon:bodies.Sun;view.az=b.now.az;view.alt=Math.max(10,Math.min(60,b.now.alt-5))}
+ if(!R)await sensors();                          // asked for first, because an iPhone allows it only straight after a tap
+ if(m!=='cam'||mode!=='cam'||!running)return;
+ if(!camOn)await camera();
+ if(fresh)setTimeout(()=>{if(mode!=='cam'||!running)return;if(!R)say('No motion sensors here. Drag to look around.',6);else if(!isIOS&&!magnetic&&!trim)say('No compass found. Tap Align to set the direction.',7)},3000)}
+$('go').onclick=$('camB').onclick=()=>setMode('cam');
+$('look').onclick=$('whole').onclick=()=>setMode('whole');
+$('compGo').onclick=$('compB').onclick=()=>setMode('comp');
 $('play').onclick=()=>play(!playing);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&camOn){video.play().catch(()=>{});stayAwake()}});
 let drag=null;
 cv.onpointerdown=e=>{if(Object.values(SHEETS).some(k=>!$(k).hidden))return sheet();if(matching&&R)return matchTap(e.clientX,e.clientY);drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!drag||whole)return;const dx=(e.clientX-drag[0])/F/RAD,dy=(e.clientY-drag[1])/F/RAD;drag=[e.clientX,e.clientY];
+cv.onpointermove=e=>{if(!drag||mode!=='cam')return;const dx=(e.clientX-drag[0])/F/RAD,dy=(e.clientY-drag[1])/F/RAD;drag=[e.clientX,e.clientY];
  if(R){if(aligning)trim=norm(trim-dx)}else{view.az=(view.az-dx+360)%360;view.alt=Math.max(-40,Math.min(85,view.alt+dy))}};
 cv.onpointerup=cv.onpointercancel=()=>drag=null;
 $('time').oninput=e=>{play(false);live=false;goal=+e.target.value};
@@ -776,8 +792,8 @@ function season(d,lat){
 const seasonName=q=>['Early ','Mid-','Late '][q.part]+SEASONS[q.k][0].toLowerCase();
 function seasonUi(){
  const q=season(t,loc.lat),e=$('season'),key=[q.k,q.day,q.of].join();if(e.dataset.k===key)return;e.dataset.k=key;
- const[,icon,c]=SEASONS[q.k],before=SEASONS[(q.k+3)%4][2],after=SEASONS[(q.k+1)%4][2],full=seasonName(q);
- put('sIcon',icon);put('sName',full);$('sName').style.color=c;
+ const[,,c]=SEASONS[q.k],before=SEASONS[(q.k+3)%4][2],after=SEASONS[(q.k+1)%4][2],full=seasonName(q);
+ put('sName',full);$('sName').style.color=c;
  $('sBar').style.background=`linear-gradient(90deg,${before},${c} 35%,${c} 65%,${after})`;$('sDot').style.left=(q.day-.5)/q.of*100+'%';
  e.setAttribute('aria-label',`${full}, day ${q.day} of ${q.of}`)}
 function monthUi(){
@@ -788,10 +804,10 @@ $('month').oninput=e=>toMonth(+e.target.value);
 $('prev').onclick=()=>toMonth(monthsAway()-1);$('next').onclick=()=>toMonth(monthsAway()+1);
 $('now').onclick=()=>{anchor=null;play(false);goal=null;live=true;last=0};
 $('cmp').checked=store.get('cmp')!==false;$('cmp').onchange=e=>{store.set('cmp',e.target.checked);dirty=true};
-$('align').onclick=()=>{if(!R)return say('Align works once the motion sensors are on.');aligning=!aligning;if(aligning&&whole)setWhole(false);$('align').setAttribute('aria-pressed',aligning);$('align').lastChild.textContent=aligning?'Done':'Align';if(aligning)sheet()};
-const SHEETS={infoB:'infoS',opt:'more',compB:'compS'};
+$('align').onclick=()=>{if(!R)return say('Align works once the motion sensors are on.');aligning=!aligning;if(aligning&&mode!=='cam')setMode('cam');$('align').setAttribute('aria-pressed',aligning);$('align').lastChild.textContent=aligning?'Done':'Align';if(aligning)sheet()};
+const SHEETS={infoB:'infoS',opt:'more'};
 function sheet(b){for(const k in SHEETS){const open=k===b&&$(SHEETS[k]).hidden;$(SHEETS[k]).hidden=!open;$(k).setAttribute('aria-expanded',open)}dirty=true}
-$('infoB').onclick=()=>sheet('infoB');$('opt').onclick=()=>sheet('opt');$('compB').onclick=()=>{if(!R)sensors();sheet('compB')};
+$('infoB').onclick=()=>sheet('infoB');$('opt').onclick=()=>sheet('opt');
 $('fold').onclick=()=>{const f=$('panel').classList.toggle('folded');$('fold').setAttribute('aria-expanded',!f);$('fold').setAttribute('aria-label',f?'Show sliders':'Hide sliders')};
 $('date').onclick=e=>{try{e.target.showPicker()}catch{}};
 let dock=0;new ResizeObserver(()=>{dock=$('panel').offsetHeight;document.documentElement.style.setProperty('--dock',dock+'px')}).observe($('panel'));
@@ -802,6 +818,6 @@ addEventListener('resize',size);
 {const old=store.get('place');
  if(old&&!old.gps)choose(old);
  else{where();if(old)navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted'&&!loc)gps()}).catch(()=>{})}}
-window.__t={get t(){return t},ghosts,pos,proj,heading,bodies,setR:()=>R,get trim(){return trim},get fov(){return fov},get lens(){return lensId},get decl(){return decl}};
+window.__t={get mode(){return mode},get camOn(){return camOn},get aligning(){return aligning},onOri,get t(){return t},ghosts,pos,proj,heading,bodies,setR:()=>R,get trim(){return trim},get fov(){return fov},get lens(){return lensId},get decl(){return decl}};
 }
 </script></body></html>

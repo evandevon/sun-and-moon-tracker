@@ -16,9 +16,13 @@ Place search uses the free [Open-Meteo](https://open-meteo.com) geocoding servic
 
 ## The screen
 
-The camera fills the screen. The buttons at the top open **Info** (rising, setting, daylight and moon phase), **Compass** and **Settings** over the view; tap the view to close them. The arrow in the bottom bar hides the sliders. **Home**, or your phone's Back button, returns to the opening screen and turns the camera off.
+There are three views, on the opening screen and at the top of every view. The one you are in is gold.
 
-**Compass**, on the opening screen and at the top of the view, shows which way the phone points, from true north and as a magnetic compass reads it, with dots for the sun and moon. Hold the phone flat or upright. It uses the same direction as the camera view, so **Align** corrects both.
+- **Camera:** the paths over the live camera view.
+- **Whole sky:** a flat chart of the full paths, without the camera.
+- **Compass:** shows which way the phone points, from true north and as a magnetic compass reads it, with dots for the sun and moon. Hold the phone flat or upright. It uses the same direction as the camera view, so **Align** corrects both.
+
+**Info** (rising, setting, daylight and moon phase) and **Settings** open over any view; tap the view to close them. The arrow in the bottom bar hides the sliders. **Home**, or your phone's Back button, returns to the opening screen and turns the camera off.
 
 ## Move through time
 
@@ -27,7 +31,6 @@ The camera fills the screen. The buttons at the top open **Info** (rising, setti
 - **Month slider:** jumps a month at a time, up to a year either way, keeping the same day of the month. The arrows step one month and can go further.
 - **Date:** pick an exact date to see its paths as solid lines and today's as dashed lines, with the differences listed in **Info**. Turn the comparison off in **Settings**.
 - **Season:** shows the season on the chosen date and how far through it you are, for the hemisphere of your place. Seasons start on 1 December, March, June and September.
-- **Whole sky:** switches between the camera view and a flat chart of the full paths.
 - **Now:** returns to the current time.
 
 ## Line it up
